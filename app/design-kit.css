@@ -1,0 +1,119 @@
+@import url("design-kit-v3.css");
+
+.bp-inventory,
+.sd-header {
+  background-image: linear-gradient(180deg, rgba(18, 30, 39, .82), rgba(9, 15, 20, .9)), url("assets/design_v2/panel-texture-slate.webp");
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 380px 380px;
+  background-position: center, left top;
+}
+.modal:not(.hidden) .modal-card,
+.settings-card {
+  background-color: #0c141a !important;
+  background-image: linear-gradient(155deg, rgba(17, 31, 40, .82), rgba(7, 12, 17, .9)), url("assets/design_v2/panel-texture-slate.webp") !important;
+  background-repeat: no-repeat, repeat !important;
+  background-size: auto, 420px 420px !important;
+  background-position: center, left top !important;
+}
+
+.bp-actions .sd-update-glyph {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  font-size: 0;
+  color: transparent;
+  background: url("assets/design_v2/icons/refresh.png") center / contain no-repeat;
+}
+
+.bp-actions .sd-donate-btn,
+.bp-actions .bp-settings-btn {
+  position: relative;
+  min-height: 29px;
+  border-color: transparent !important;
+  background-color: transparent !important;
+  background-image: url("assets/design_v2/buttons/button-normal.png") !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  box-shadow: none !important;
+  color: #f1e4c8 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .72);
+}
+.bp-actions .sd-donate-btn:hover,
+.bp-actions .bp-settings-btn:hover,
+.bp-actions .sd-donate-btn:focus-visible,
+.bp-actions .bp-settings-btn:focus-visible {
+  border-color: transparent !important;
+  background-image: url("assets/design_v2/buttons/button-hover.png") !important;
+  color: #fff4dc !important;
+  filter: none !important;
+}
+.bp-actions .sd-donate-btn:active,
+.bp-actions .bp-settings-btn:active {
+  background-image: url("assets/design_v2/buttons/button-pressed.png") !important;
+  transform: translateY(1px);
+}
+.bp-actions .sd-donate-heart {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border-color: transparent;
+  border-radius: 0;
+  background: url("assets/design_v2/icons/heart.png") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  line-height: 1;
+  text-shadow: none;
+}
+.bp-settings-gear {
+  width: 15px;
+  height: 15px;
+  border-color: transparent;
+  border-radius: 0;
+  background: url("assets/design_v2/icons/settings.png") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+  line-height: 1;
+}
+
+.sd-reset-btn svg { display: none !important; }
+.sd-reset-btn {
+  background: url("assets/design_v2/icons/reset.png") center / 22px 22px no-repeat, linear-gradient(180deg, rgba(71, 42, 47, .9), rgba(35, 25, 30, .96)) !important;
+}
+.sd-reset-btn:hover,
+.sd-reset-btn:focus-visible {
+  background: url("assets/design_v2/icons/reset.png") center / 22px 22px no-repeat, linear-gradient(180deg, rgba(112, 58, 57, .94), rgba(53, 31, 34, .96)) !important;
+}
+
+.bp-auto-toggle .bp-auto-track {
+  width: 30px;
+  height: 13px;
+  border: 0;
+  border-radius: 7px;
+  background: url("assets/design_v2/controls/toggle-off.png") center / 100% 100% no-repeat !important;
+  box-shadow: none;
+}
+.bp-auto-toggle .bp-auto-track i { display: none; }
+.bp-auto-toggle[aria-checked="true"] .bp-auto-track {
+  border: 0;
+  background: url("assets/design_v2/controls/toggle-on.png") center / 100% 100% no-repeat !important;
+}
+
+.sd-card.relic:hover .sd-card-art::before,
+.sd-card.relic.targeted .sd-card-art::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: url("assets/design_v2/frames/relic-frame-128.png") center / 100% 100% no-repeat;
+}
+
+.sd-empty img.sd-empty-iskra {
+  display: block;
+  width: 84px;
+  height: 63px;
+  margin: 0 auto 6px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .34));
+}

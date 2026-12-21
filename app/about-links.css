@@ -1,0 +1,45 @@
+/* Компактные ссылки «О программе» и copyright в окне настроек. */
+.settings-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+  margin-top: 7px;
+}
+.settings-about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: #f0c97c;
+  font-size: 11.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(226, 171, 86, .58);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color .14s ease, filter .14s ease;
+}
+.settings-about-links a:hover { color: #ffe6ae; filter: brightness(1.08); text-decoration-color: #ffe6ae; }
+.settings-about-links a:focus-visible { outline: 2px solid #69d8a4; outline-offset: 2px; border-radius: 2px; }
+.settings-about-links a span { overflow-wrap: anywhere; }
+.settings-about-links a i {
+  display: inline-block;
+  flex: none;
+  color: #e2ab56;
+  font-size: 10px;
+  line-height: 1;
+  font-style: normal;
+  text-decoration: none;
+}
+.settings-copyright {
+  margin: 7px 0 0 !important;
+  color: #8ca4b1 !important;
+  font-size: 10.5px !important;
+  line-height: 1.35 !important;
+}
+@media (max-width: 700px) {
+  .settings-about-links { gap: 4px 10px; }
+  .settings-about-links a { font-size: 11px; }
+}

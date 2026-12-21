@@ -1,0 +1,69 @@
+/* Компактный блок статистики матчей в окне настроек (3.2.10). */
+.settings-match-stats { padding-top: 9px !important; padding-bottom: 9px !important; }
+.settings-match-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  color: #e6ca92;
+  font-family: var(--display);
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+}
+.settings-match-head h3::before {
+  content: "";
+  flex: none;
+  width: 25px;
+  height: 25px;
+  background: url("assets/design_v3/icons/08-statistics.png") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45));
+}
+.settings-match-body { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 16px; margin-top: 5px; min-width: 0; }
+.settings-match-count { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.settings-match-count b {
+  color: #ffe0a0;
+  font-family: var(--display);
+  font-size: 29px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 7px rgba(0, 0, 0, .4);
+}
+.settings-match-count span { color: #b9cbd3; font-size: 11.5px; line-height: 1.2; font-weight: 600; }
+.settings-match-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 1px solid #5d7a75;
+  border-radius: 999px;
+  color: #b7e1d6;
+  background: rgba(14, 34, 39, .72);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.settings-match-next i {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #69d8a4;
+  box-shadow: 0 0 6px rgba(105, 216, 164, .55);
+}
+.settings-match-next span { overflow-wrap: anywhere; }
+.settings-match-next.is-waiting { border-color: #8a784f; color: #e6cf9c; background: rgba(45, 37, 24, .68); }
+.settings-match-next.is-waiting i { background: #e2ab56; box-shadow: 0 0 6px rgba(226, 171, 86, .45); }
+.settings-match-next.is-updating { border-color: #5a8796; color: #c6e8f3; background: rgba(17, 44, 56, .72); }
+@media (max-width: 700px) {
+  .settings-match-count b { font-size: 26px; }
+  .settings-match-body { gap: 6px 10px; }
+  .settings-match-next { font-size: 10.5px; }
+}

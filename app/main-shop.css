@@ -1,0 +1,74 @@
+/* Основной режим программы: магазин — главное меню, старые экраны остаются в коде резервом. */
+body.shop-main { overflow: hidden !important; min-width: 0; height: 100vh; background: #0b1116; }
+body.shop-main .ambient, body.shop-main .app-shell { display: none !important; }
+body.shop-main .shop-demo-layer { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 58vw); justify-content: normal; width: 100vw; height: 100vh; z-index: 1; }
+body.shop-main .shop-demo-backdrop { display: none; }
+body.shop-main .shop-demo-panel { width: 100%; min-width: 0; max-width: none; height: 100vh; transform: none !important; transition: none; border: 0; box-shadow: none; }
+body.shop-main .sd-close { display: none; }
+body.shop-main .modal { z-index: 300; }
+.sd-header { gap: 13px; }
+.sd-utils { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.sd-auto { display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; color: #8eb9a9; font-family: var(--display); font-size: 8.6px; line-height: 1; font-weight: 650; letter-spacing: .45px; text-transform: uppercase; white-space: nowrap; }
+.sd-auto i { width: 6px; height: 6px; border-radius: 50%; background: #69dfac; box-shadow: 0 0 7px rgba(99,232,172,.65); animation: sdAutoPulse 2.1s ease-in-out infinite; }
+@keyframes sdAutoPulse { 50% { opacity: .48; box-shadow: 0 0 3px rgba(99,232,172,.35); } }
+.sd-util-btn { padding: 6px 9px; border: 1px solid #526b79; border-radius: 2px; color: #c6d8df; background: linear-gradient(180deg, rgba(37,54,64,.88), rgba(20,32,40,.94)); font: 600 10px/1.15 var(--font); white-space: nowrap; cursor: pointer; transition: all .14s ease; }
+.sd-util-btn:hover { border-color: #8bb9cc; color: #fff; filter: brightness(1.12); }
+#shopAddItem { border-color: #9c7b47; color: #ffe0a1; background: linear-gradient(180deg, rgba(83,59,29,.9), rgba(45,33,20,.95)); }
+#shopAddItem:hover { border-color: #f2bf68; }
+.sd-wallet { margin-left: 3px; }
+.sd-heroline { padding-left: 18px; padding-right: 18px; }
+.sd-hero-pick { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 3px 5px; margin: -3px -5px; border: 1px solid transparent; border-radius: 2px; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; transition: all .15s ease; }
+.sd-hero-pick:hover, .sd-hero-pick:focus-visible { border-color: #6d99ad; background: rgba(39,66,79,.32); outline: none; }
+.sd-hero-pick .sd-hero-counts { margin-left: auto; }
+.sd-hero-pick::after { content: "⇄ сменить"; align-self: center; flex: none; padding: 4px 7px; border: 1px solid #557d90; border-radius: 2px; color: #9fd4e8; background: rgba(25,50,62,.68); font-family: var(--display); font-size: 8.3px; line-height: 1.1; font-weight: 650; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; }
+.sd-search { margin-left: 18px; margin-right: 18px; }
+.sd-grid { padding-left: 18px; padding-right: 18px; }
+.sd-detail { padding-left: 18px; padding-right: 18px; }
+.sd-quickbuy { padding-left: 18px; padding-right: 18px; }
+.sd-targets, .sd-qb-head { width: 100%; max-width: 1120px; margin-left: auto; margin-right: auto; }
+.sd-qb-head { margin-bottom: 6px; }
+.sd-target-slot.filled img { max-width: 160px; margin-left: auto; margin-right: auto; }
+@media (max-width: 1150px) { .sd-auto { display: none; } }
+@media (max-width: 820px) { .sd-utils { display: none; } .sd-hero-pick::after { display: none; } .sd-hero-counts { font-size: 9px; } }
+/* Магазин снова открывается справа поверх рабочего интерфейса. */
+.shop-demo-layer .sd-utils, .shop-demo-layer .sd-wallet { display: none; }
+body.shop-main .shop-demo-layer .sd-utils { display: flex; }
+.modal { z-index: 300; }
+body.shop-main .sd-heroline { min-height: 40px; padding-top: 5px; padding-bottom: 5px; }
+.sd-shop-summary { display: flex; align-items: center; flex: 1; color: #9db2bd; font-size: 10px; line-height: 1.2; }
+.sd-shop-summary { flex-wrap: wrap; gap: 5px 14px; }
+.sd-shop-summary b { color: #e3d2ad; font-weight: 700; }
+.sd-shop-summary i { margin: 0 6px; color: #c69c5c; font-style: normal; }
+.sd-shop-summary.empty { color: #8da7b5; }
+.sd-all-items { position: relative; display: inline-flex; align-items: center; gap: 6px; color: #c9dde5; font-size: 11.2px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.sd-all-items input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.sd-all-check { display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid #6a8796; border-radius: 2px; color: transparent; background: rgba(10,20,27,.8); font-size: 12px; line-height: 1; font-weight: 700; transition: all .14s ease; }
+.sd-all-items input:checked + .sd-all-check { border-color: #f0c674; color: #241805; background: linear-gradient(180deg,#ffe5a4,#dba64e); box-shadow: 0 0 8px rgba(231,178,90,.24); }
+.sd-all-items input:focus-visible + .sd-all-check { outline: 2px solid #7ad9f1; outline-offset: 2px; }
+.sd-all-items:hover { color: #fff3d5; }
+.sd-shop-pager { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; color: #ecd19b; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-shop-pager button { display: grid; place-items: center; width: 27px; height: 25px; padding: 0 0 2px; border: 1px solid #648699; border-radius: 2px; color: #d6eff8; background: linear-gradient(180deg,#27414e,#13242e); font: 700 18px/1 var(--display); cursor: pointer; }
+.sd-shop-pager button:hover:not(:disabled) { border-color: #9bdcf0; filter: brightness(1.14); }
+.sd-shop-pager button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 700px) { .sd-shop-summary { gap: 4px 9px; } .sd-all-items { font-size: 10.2px; } .sd-shop-pager { margin-left: 0; } }
+.sd-title small { white-space: nowrap; }
+.sd-version { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; padding: 2px 5px; border: 1px solid #6f6048; border-radius: 2px; color: #e3c58e; background: rgba(34,28,20,.72); font-family: var(--display); font-size: 7.4px; line-height: 1.1; font-weight: 650; letter-spacing: .45px; cursor: pointer; transition: all .15s ease; }
+.sd-version:hover, .sd-version:focus-visible { outline: none; border-color: #e0b772; color: #fff0cc; background: rgba(65,47,24,.86); filter: brightness(1.1); }
+.sd-update-hint { color: #b9a780; font-weight: 600; }
+.sd-update-glyph { display: inline-block; color: #91d7e8; font-size: 9.5px; font-style: normal; line-height: 1; }
+.sd-version.busy { border-color: #6ca6bb; color: #c7edf8; }
+.sd-version.busy .sd-update-glyph { animation: sdUpdateSpin .8s linear infinite; }
+@keyframes sdUpdateSpin { to { transform: rotate(360deg); } }
+.sd-version.has-update { border-color: #70dbb1; color: #dcffee; background: rgba(16,65,50,.9); box-shadow: 0 0 9px rgba(91,224,171,.23); animation: sdUpdateReady 1.7s ease-in-out infinite; }
+.sd-version.has-update .sd-update-hint { color: #a9f2d3; }
+.sd-version.has-update .sd-update-glyph { color: #a6f7d7; }
+@keyframes sdUpdateReady { 50% { box-shadow: 0 0 15px rgba(91,224,171,.46); filter: brightness(1.12); } }
+.sd-version.update-error { border-color: #ad706b; color: #ffd1c8; background: rgba(63,30,31,.85); }
+.sd-utils .sd-donate-btn { display: inline-flex; align-items: center; gap: 4px; border-color: #8f696b; color: #ffd6cf; background: linear-gradient(180deg, rgba(78,45,52,.9), rgba(42,26,32,.95)); }
+.sd-utils .sd-donate-btn:hover { border-color: #e2a399; color: #fff1ed; filter: brightness(1.13); }
+.sd-donate-heart { color: #ff9187; font-size: 11px; line-height: 1; text-shadow: 0 0 7px rgba(255,120,110,.35); }
+.sd-reset-btn { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 8px; border: 1px solid #876c68; border-radius: 4px; color: #ffd0c6; background: linear-gradient(180deg, rgba(71,42,47,.9), rgba(35,25,30,.96)); box-shadow: inset 0 1px 0 rgba(255,222,215,.08), 0 2px 6px rgba(0,0,0,.28); cursor: pointer; transition: all .15s ease; }
+.sd-reset-btn svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.sd-reset-btn:hover, .sd-reset-btn:focus-visible { outline: none; border-color: #ffb5a6; color: #fff3ef; background: linear-gradient(180deg, rgba(112,58,57,.94), rgba(53,31,34,.96)); transform: scale(1.05); }
+@media (max-width: 700px) { .sd-reset-btn { width: 36px; height: 36px; padding: 7px; } .sd-reset-btn svg { width: 21px; height: 21px; } }
+@media (max-width: 700px) { .sd-donate-label { display: none; } .sd-header { gap: 7px; } .sd-utils { gap: 4px; } .sd-utils .sd-util-btn { padding-left: 6px; padding-right: 6px; } .sd-title small { font-size: 0; line-height: 1; white-space: nowrap; } .sd-version { margin-left: 0; font-size: 7.2px; letter-spacing: .3px; } .sd-update-hint { display: none; } .sd-title h2 { font-size: 19px; } }

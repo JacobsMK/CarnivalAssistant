@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Балаган безумия — карманный справочник</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="shop-demo.css">
+  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="main-shop.css">
+  <link rel="stylesheet" href="build-pane.css">
+  <link rel="stylesheet" href="hero-picker.css">
+  <link rel="stylesheet" href="shop-detail.css">
+  <link rel="stylesheet" href="readability.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="motion-effects.css">
+  <link rel="stylesheet" href="design-kit.css">
+  <link rel="stylesheet" href="ui-polish.css">
+  <link rel="stylesheet" href="build-outcomes.css">
+  <link rel="stylesheet" href="update-flow.css">
+  <link rel="stylesheet" href="about-links.css">
+  <link rel="stylesheet" href="settings-stats.css">
+  <link rel="stylesheet" href="settings-tree.css">
+  <link rel="stylesheet" href="tree-readability.css">
+</head>
+<body class="shop-main">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img"><path d="M13 17c8-8 30-8 38 0l-4 9c-4-4-9-4-15 0-6-4-11-4-15 0l-4-9Z" fill="currentColor" opacity=".94"/><path d="M16 34c0-7 7-12 16-12s16 5 16 12v4c0 9-7 16-16 16S16 47 16 38v-4Z" fill="#1a1428"/><circle cx="25" cy="34" r="3.1" fill="currentColor"/><circle cx="39" cy="34" r="3.1" fill="currentColor"/><path d="M24 43c5 4 11 4 16 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M13 17 8 9l12 4m31 4 5-8-12 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h1>Балаган безумия</h1>
+          <p class="brand-sub">Справочник по режиму Dota 2</p>
+        </div>
+      </div>
+      <div class="top-meta">
+        <button id="shopDemoBtn" class="shop-demo-btn" type="button" title="Открыть демо магазина в стиле Dota"><span class="sd-btn-glyph">▣</span> Магазин <small>демо</small></button>
+        <button id="updateBtn" class="update-btn" type="button" title="Проверить и установить новую версию приложения">
+          <span class="update-glyph" aria-hidden="true">⟳</span><span id="updateBtnText">Проверить обновление</span>
+        </button>
+        <button id="donateBtn" class="update-btn donate-btn" type="button" title="Поддержать разработку приложения">
+          <span class="update-glyph" aria-hidden="true">♥</span><span>Поддержать</span>
+        </button>
+        <span class="data-badge" title="Каталог собран из файлов установленного клиента Dota 2 и сверен со свежим справочником">
+          <span class="pulse-dot"></span> 20.12 · клиент 7045
+        </span>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Разделы">
+      <button class="tab active" data-tab="build">Моя сборка</button>
+      <button class="tab" data-tab="recipes">Реликвии <span class="tab-count" id="tabRecipesCount">31</span></button>
+      <button class="tab" data-tab="souvenirs">Сувениры <span class="tab-count">184</span></button>
+      <button class="tab" data-tab="charms">Примочки <span class="tab-dev">в разработке</span></button>
+      <button class="tab" data-tab="pool">Статистика</button>
+      <button class="tab" data-tab="mode">Как собрать и играть</button>
+    </nav>
+
+    <section class="inventory-panel" aria-label="Мой инвентарь">
+      <div class="inventory-head">
+        <div class="inventory-title">
+          <span class="eyebrow">Мой инвентарь</span>
+          <span id="invCount" class="inv-count">пусто</span>
+          <span id="invCraftBadge" class="inv-craft-badge hidden"></span>
+        </div>
+        <div class="inventory-actions">
+          <label class="gold-field" title="Необязательно: укажите золото в лавке, чтобы видеть, хватает ли его на рецепт">
+            <span>Золото</span>
+            <input id="goldInput" type="number" min="0" step="10" placeholder="—" inputmode="numeric" aria-label="Золото в лавке">
+          </label>
+          <label class="switch" title="Программа читает инвентарь, пока Dota 2 открыта на экране. Кадры не сохраняются и никуда не отправляются.">
+            <input id="autoToggle" type="checkbox" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Авто</span>
+          </label>
+          <button id="addItemBtn" class="btn btn-accent">+ Предмет</button>
+          <button id="clearInvBtn" class="btn btn-ghost" title="Очистить ручной список и забыть распознанное">Сбросить</button>
+        </div>
+      </div>
+      <div id="inventoryHero" class="inventory-hero" aria-label="Герой в игре"></div>
+      <div id="invChips" class="inv-chips"></div>
+      <div id="invInsights" class="inv-insights hidden"></div>
+      <div class="inventory-foot"><div id="detectorStatus" class="detector-status"><span class="status-dot idle"></span><span id="detectorText">Ручной ввод</span></div></div>
+    </section>
+
+    <main id="main">
+      <section id="tab-build" class="tab-panel active">
+        <div id="buildDashboard" class="build-dashboard"></div>
+      </section>
+      <section id="tab-recipes" class="tab-panel">
+        <div class="quick-strip">
+          <button type="button" id="quickNowBtn" class="quick-pill" aria-pressed="false" title="Показать только то, что собирается из инвентаря"><b id="statNow">0</b><span>можно собрать</span></button>
+          <button type="button" id="quickViaBtn" class="quick-pill violet" aria-pressed="false" title="Показать то, что собирается по частям"><b id="statVia">0</b><span>по частям</span></button>
+          <button type="button" id="quickPathBtn" class="quick-pill gold" aria-pressed="false" title="Показать реликвии, в цепочку которых входит твой предмет"><b id="statPath">0</b><span>твой предмет в рецептах</span></button>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><span class="search-icon">⌕</span><input id="recipeSearch" type="search" placeholder="Найти реликвию или компонент…" autocomplete="off"></div>
+          <select id="recipeHero" class="select" aria-label="Герой"><option value="">Все герои</option></select>
+          <div class="segmented" id="recipeKind">
+            <button data-kind="all" class="active">Все <b>31</b></button>
+            <button data-kind="main">Основные <b>26</b></button>
+            <button data-kind="component">Детали <b>5</b></button>
+          </div>
+          <button id="recipeReadyOnly" class="chip-toggle" aria-pressed="false">Мои сборки</button>
+        </div>
+        <div class="result-line"><span id="recipeResultCount">31 реликвия</span><span id="recipeFilterHint"></span></div>
+        <div id="relicDetail" class="relic-detail-slot"></div>
+        <div id="recipesList" class="recipes-grid"></div>
+        <div id="recipesEmpty" class="empty-state hidden">
+          <div class="empty-glyph">◇</div><h3>Ничего не найдено</h3><p>Измените запрос или фильтр.</p>
+        </div>
+      </section>
+
+      <section id="tab-souvenirs" class="tab-panel">
+        <div class="section-intro">
+          <div><h2>Сувениры</h2><p>Уникальные усиления на весь забег. Здесь — простой список сувениров: название, доступность героям и что делает эффект.</p></div>
+          <span class="soft-badge">184 активных</span>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><span class="search-icon">⌕</span><input id="souvenirSearch" type="search" placeholder="Поиск по названию или эффекту: Slyrak, золото, Frostbite…" autocomplete="off"></div>
+          <select id="souvenirHero" class="select" aria-label="Герой"><option value="">Все герои</option></select>
+          <div class="segmented" id="souvenirKind">
+            <button data-kind="all" class="active">Все</button>
+            <button data-kind="exclusive">Для конкретного героя</button>
+            <button data-kind="shared">Общие</button>
+          </div>
+        </div>
+        <div class="result-line"><span id="souvenirResultCount"></span><span>Цены и наличие в лавке могут отличаться — подборка зависит от героя и забега.</span></div>
+        <div id="souvenirsList" class="souvenirs-list"></div>
+        <div class="load-more-wrap"><button id="souvenirsMore" class="btn btn-secondary hidden">Показать ещё</button></div>
+        <div id="souvenirsEmpty" class="empty-state hidden"><div class="empty-glyph">✦</div><h3>Ничего не найдено</h3><p>Проверьте запрос или выберите «Все герои».</p></div>
+      </section>
+
+      <section id="tab-charms" class="tab-panel">
+        <div class="section-intro">
+          <div><h2>Примочки</h2><p>Раздел каталога примочек временно закрыт для пользователей.</p></div>
+          <span class="soft-badge dev-badge">в разработке</span>
+        </div>
+        <div class="dev-stub"><div class="dev-stub-icon">⚙</div><div><h3>Примочки — в разработке</h3><p>Каталог примочек пока скрыт. Примочки на твоих предметах продолжают распознаваться по цветным меткам в инвентаре, а предметы и эволюции работают как обычно.</p></div></div>
+        <div class="hidden" aria-hidden="true">
+        <div class="section-intro">
+          <div><h2>Примочки</h2><p>Вставляются в свободные ячейки предметов и сувениров. Числа показаны по уровням примочки — от младшего доступного к старшему.</p></div>
+          <span class="soft-badge">828 активных</span>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><span class="search-icon">⌕</span><input id="charmSearch" type="search" placeholder="Поиск: герой, способность, сувенир, параметр…" autocomplete="off"></div>
+          <select id="charmHero" class="select" aria-label="Герой"><option value="">Все герои</option></select>
+          <div class="segmented wrap" id="charmKind">
+            <button data-kind="all" class="active">Все <b>828</b></button>
+            <button data-kind="ability">Способности <b>554</b></button>
+            <button data-kind="souvenir">Сувениры <b>238</b></button>
+            <button data-kind="special">Особые <b>25</b></button>
+            <button data-kind="eldritch">Жуткие <b>11</b></button>
+          </div>
+        </div>
+        <div class="result-line"><span id="charmResultCount"></span><span>«Жуткие» примочки появляются на высокой сложности и ослабляют героя.</span></div>
+        <div id="charmsList" class="charms-list"></div>
+        <div class="load-more-wrap"><button id="charmsMore" class="btn btn-secondary hidden">Показать ещё</button></div>
+        <div id="charmsEmpty" class="empty-state hidden"><div class="empty-glyph">✧</div><h3>Ничего не найдено</h3><p>Попробуйте другое слово или сбросьте фильтр по типу.</p></div>
+        </div>
+      </section>
+
+      <section id="tab-mode" class="tab-panel">
+        <div class="mode-layout">
+          <div class="mode-main">
+            <div class="section-intro"><div><h2>Как устроен «Балаган безумия»</h2><p>Коротко и по делу: что это за режим и как им пользоваться.</p></div></div>
+            <div class="guide-grid">
+              <article class="guide-card guide-wide"><div class="guide-kicker">Что это</div><h3>Кооперативный PvE в «Тёмном карнавале»</h3><p>Второй акт «Вселенского хаоса» — бесплатный забег для одного–четырёх игроков. Можно идти с друзьями или искать напарников через матчмейкинг. Команда проходит залы с ловушками, боями и боссами, а между залами попадает в гримёрку и лавку.</p></article>
+              <article class="guide-card"><div class="guide-kicker">Реликвии</div><h3>Собираются из обычных предметов</h3><p>В русской локализации игры «реликвия» — это предмет с пометкой Antique. В лавке реликвия собирается, когда у вас есть все её компоненты; за рецепт отдельно платят золотом. Набор рецептов зависит от героя и забега, поэтому не каждый герой может собрать всё.</p></article>
+              <article class="guide-card"><div class="guide-kicker">Сувениры</div><h3>Работают весь забег</h3><p>Первый сувенир даётся на выбор перед стартом, дальше их можно получать и покупать. Они меняют способности, дают новые эффекты или усиливают героя. Число сувениров в забеге не ограничено.</p></article>
+              <article class="guide-card"><div class="guide-kicker">Примочки</div><h3>Усиления в ячейках</h3><p>Примочка вставляется в свободную ячейку предмета или сувенира. Примочки способностей меняют конкретные параметры героя, примочки сувениров — силу самого сувенира. У большинства есть четыре ступени значений.</p></article>
+              <article class="guide-card"><div class="guide-kicker">Лавка и золото</div><h3>Общий банк и замена товаров</h3><p>Собранное золото получают все игроки команды. Товары в лавке можно менять за золото, цена замен растёт после каждой замены и после боссов. Ненужный закреплённый товар не исчезнет при обновлении лавки.</p></article>
+              <article class="guide-card guide-wide"><div class="guide-kicker">Жизни</div><h3>Смерти в боях отнимают жизни, на аттракционах — нет</h3><p>В боевых залах смерть расходует жизнь; жизни можно докупать за золото. На побочных представлениях смерти не считаются. После прохождения босса и возвращения в гримёрку можно перевести дух и пересобрать инвентарь.</p></article>
+            </div>
+            <h2 class="mode-subtitle">Что изменилось к 20 декабря</h2>
+            <div class="patch-list">
+              <div><b>18 декабря</b><span>Большой балансный патч: усилены многие примочки способностей, снижены цены очистителя примочек до 625 золота, ослаблены боссы-автоматоны, изменены сувениры ряда героев.</span></div>
+              <div><b>19 декабря</b><span>Точечная правка Venomancer: силы большого варда от Plague Ward Nesting Urn вернули к заявленным 85% суммы поглощённых вардов.</span></div>
+              <div><b>Наш каталог</b><span>Числа примочек и рецепты взяты из установленного клиента после этих обновлений. Цены реликвий посчитаны по актуальным ценам компонентов и сверены со справочником Dota Counterpick, обновлённым 20 декабря.</span></div>
+            </div>
+          </div>
+          <aside class="mode-side">
+            <div class="side-card">
+              <div class="side-title">В игре прямо сейчас</div>
+              <ul class="legend-list">
+                <li><span class="legend-mark green">✓</span><div><b>Все компоненты есть</b><span>Можно собирать в лавке, если хватает золота на рецепт.</span></div></li>
+                <li><span class="legend-mark violet">↳</span><div><b>Можно по частям</b><span>Промежуточные предметы собираются из того, что уже лежит в инвентаре.</span></div></li>
+                <li><span class="legend-mark dim">×</span><div><b>Нет деталей</b><span>В карточке красным отмечено, чего не хватает.</span></div></li>
+              </ul>
+            </div>
+            <div class="side-card">
+              <div class="side-title">Инструменты для примочек</div>
+              <div class="tool-row"><span>Извлекатель</span><b>500 з.</b></div>
+              <div class="tool-row"><span>Очиститель</span><b>625 з.</b></div>
+              <div class="tool-row"><span>Улучшатель</span><b>1 500 з.</b></div>
+              <div class="tool-row"><span>Дубликатор</span><b>3 125 з.</b></div>
+              <p class="side-note">Очиститель убирает жуткую примочку. Цена указана без скидок; после патча 18 декабря она снижена с 1000 до 625 золота.</p>
+            </div>
+            <div class="side-card privacy-card">
+              <div class="side-title"><span class="lock-icon">▣</span> Тихо и локально</div>
+              <p>Приложение не управляет мышью и клавиатурой, не читает память игры и не сохраняет кадры экрана. Автоопределение смотрит только на область инвентаря, когда окно Dota 2 открыто на переднем плане.</p>
+              <p>Если Dota 2 свёрнута или открыто другое окно, чтение экрана приостанавливается.</p>
+            </div>
+            <div class="side-card source-card">
+              <div class="side-title">Откуда данные</div>
+              <p>Файлы установленного аддона <code>dark_carnival</code> (сборка 7045), официальная русская локализация и патч-ноты 18–19 декабря. Русские описания и списки доступности героев сверены со справочником Dota Counterpick от 20 декабря.</p>
+              <p class="side-note">Игра обновляется — после крупного патча цифры стоит перепроверить.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section id="tab-pool" class="tab-panel">
+        <div class="pool-page">
+          <div class="section-intro"><div><h2>Статистика героя</h2><p>Магазин и финальные сборки. Только наблюдаемые данные.</p></div></div>
+          <div id="poolContent"></div>
+          <div id="matchStatsContent"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="heroModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="heroPickTitle">
+    <div class="modal-backdrop" data-close-hero></div>
+    <div class="modal-card hero-pick-card">
+      <div class="modal-head"><div><div class="eyebrow">Твой герой</div><h2 id="heroPickTitle">Кого собираем?</h2></div><button class="modal-close" data-close-hero aria-label="Закрыть">×</button></div>
+      <div class="search-wrap modal-search"><span class="search-icon">⌕</span><input id="heroSearch" type="search" placeholder="Найти героя: Lina, Spirit Breaker…" autocomplete="off"></div>
+          <div class="modal-hint">Выбранный герой сразу применяется к сборке слева и магазину справа. Наведи на иконку, чтобы увидеть имя, или начни вводить имя в поиске. Кнопка «Без героя» очищает выбор.</div>
+      <div id="heroResults" class="hero-results"></div>
+    </div>
+  </div>
+  <div id="itemModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-head"><div><div class="eyebrow">Пополнить вручную</div><h2 id="modalTitle">Какой предмет у вас есть?</h2></div><button class="modal-close" data-close-modal aria-label="Закрыть">×</button></div>
+      <div class="search-wrap modal-search"><span class="search-icon">⌕</span><input id="itemSearch" type="search" placeholder="Начните вводить название: Reaver, Bracer, Kaya…" autocomplete="off"></div>
+      <div class="modal-hint">Нажмите на предмет, чтобы добавить одну штуку. Для двух одинаковых деталей нажмите ещё раз.</div>
+      <div id="itemResults" class="item-results"></div>
+    </div>
+  </div>
+  <div id="supportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="modal-backdrop" data-close-support></div>
+    <div class="modal-card support-card">
+      <div class="modal-head"><div><h2 id="supportTitle">Поддержать проект</h2></div><button class="modal-close" data-close-support aria-label="Закрыть">×</button></div>
+      <div id="supportBody" class="support-body"></div>
+    </div>
+  </div>
+  <div id="wishModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+    <div class="modal-backdrop" data-close-wish></div>
+    <div class="modal-card wish-card">
+      <div class="modal-head"><div><div class="eyebrow">Мои цели</div><h2 id="wishTitle">Какую реликвию хочешь собрать?</h2></div><button class="modal-close" data-close-wish aria-label="Закрыть">×</button></div>
+      <div class="search-wrap wish-search"><span class="search-icon">⌕</span><input id="wishSearch" type="search" placeholder="Найти реликвию…" autocomplete="off"></div>
+      <div class="modal-hint">Нажми на реликвию, чтобы добавить её в цели. Повторное нажатие убирает звезду.</div>
+      <div id="wishResults" class="item-results wish-results"></div>
+    </div>
+  </div>
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop" data-close-settings></div>
+    <div class="modal-card settings-card">
+      <div class="modal-head"><div><div class="eyebrow">Балаган безумия</div><h2 id="settingsTitle">Настройки</h2></div><button class="modal-close" data-close-settings aria-label="Закрыть">×</button></div>
+      <div class="settings-body">
+        <section class="settings-section settings-language-row">
+          <h3>Язык</h3>
+          <label class="settings-row"><select id="languageSelect"><option value="ru">Русский</option><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label>
+          <span class="settings-inline-note" id="languageNote"></span>
+        </section>
+        <section class="settings-section">
+          <div class="settings-heading"><h3>Помощь исследованиям</h3><span class="settings-badge">отправка пока не подключена</span></div>
+          <label class="settings-check"><input type="checkbox" id="telemetryConsent"><span class="settings-check-ui" aria-hidden="true">✓</span><span><b>Отправлять статистику для улучшения сервиса</b><small>Обезличенные снимки магазина и имя героя. Можно отключить в любой момент.</small></span></label>
+          <p class="settings-inline-status" id="telemetryState" role="status" aria-live="polite"></p>
+        </section>
+        <section class="settings-section settings-match-stats" aria-labelledby="settingsMatchStatsTitle">
+          <div class="settings-match-head"><h3 id="settingsMatchStatsTitle">Статистика матчей</h3></div>
+          <div class="settings-match-body">
+            <div class="settings-match-count"><b id="settingsMatchCount">—</b><span>матчей обработано</span></div>
+            <div class="settings-match-next is-waiting" id="settingsMatchNext" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="settingsMatchNextText">Время обновления уточняется</span></div>
+          </div>
+        </section>
+        <section class="settings-section settings-about">
+          <h3>О программе</h3>
+          <div class="settings-about-title"><b>Балаган безумия</b><span id="settingsVersion">v3.2.10</span></div>
+          <p>Помощник по сборкам Dota 2. Не связан с Valve Corporation.</p>
+          <label class="settings-check settings-tree-names"><input type="checkbox" id="treeNamesToggle"><span class="settings-check-ui" aria-hidden="true"></span><span><b>Показывать названия предметов в дереве</b></span></label>
+          <div class="settings-about-links">
+            <a href="https://momdota2.ru/" target="_blank" rel="noopener noreferrer"><span>Сайт: momdota2.ru</span><i aria-hidden="true">↗</i></a>
+            <a href="https://github.com/JacobsMK/CarnivalAssistant" target="_blank" rel="noopener noreferrer"><span>GitHub: JacobsMK/CarnivalAssistant</span><i aria-hidden="true">↗</i></a>
+          </div>
+          <p class="settings-copyright">© 2026 Балаган безумия. Все права защищены.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div id="updateReadyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="updateReadyTitle" aria-describedby="updateReadyQuestion">
+    <div class="modal-backdrop" data-update-later></div>
+    <div class="modal-card update-ready-card">
+      <div class="modal-head">
+        <div><div class="eyebrow">Балаган безумия</div><h2 id="updateReadyTitle">Обновление готово</h2></div>
+        <button type="button" class="modal-close" data-update-later aria-label="Закрыть">×</button>
+      </div>
+      <div class="update-ready-body">
+        <p class="update-ready-question" id="updateReadyQuestion">Установить сейчас?</p>
+        <div class="update-ready-actions">
+          <button type="button" id="updateInstallNow" class="update-ready-primary">Да, установить</button>
+          <button type="button" id="updateInstallLater" class="update-ready-secondary">Позже</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="shopDemo" class="shop-demo-layer open" aria-hidden="false">
+    <div class="shop-demo-backdrop" data-close-shop></div>
+    <section id="buildPane" class="build-pane" aria-label="Сборка и дерево предметов">
+      <header class="bp-header">
+        <div class="bp-hero-wrap">
+          <button type="button" class="bp-hero-portrait empty" id="bpHeroTile" data-bp-hero-pick="1" title="Выбрать героя"><span class="bp-hero-placeholder">?</span><span class="bp-hero-switch">выбрать</span><b class="bp-hero-name">Герой не выбран</b></button>
+          <button type="button" class="bp-auto-toggle" id="bpAutoToggle" role="switch" aria-checked="true" title="Автоопределение героя и инвентаря: включено"><span class="bp-auto-track" aria-hidden="true"><i></i></span><span class="bp-auto-label">Авто</span></button>
+        </div>
+        <div class="bp-brand"><h2>Балаган безумия</h2></div>
+        <div class="bp-actions">
+          <button type="button" id="shopUpdateBtn" class="sd-version version-only" title="Версия 3.2.10"><span id="shopVersionBadge">v3.2.10</span><span id="shopUpdateHint" class="sd-update-hint"></span></button>
+          <button type="button" id="shopDonateBtn" class="sd-util-btn sd-donate-btn" title="Поддержать разработку приложения"><span class="sd-donate-heart">♥</span><span class="sd-donate-label">Поддержать</span></button>
+          <button type="button" id="shopSettingsBtn" class="sd-util-btn bp-settings-btn" title="Настройки приложения"><span class="bp-settings-gear" aria-hidden="true">⚙</span><span class="bp-settings-label">Настройки</span></button>
+        </div>
+      </header>
+      <div id="bpBody" class="bp-body"></div>
+    </section>
+    <aside class="shop-demo-panel" role="dialog" aria-modal="true" aria-label="Магазин — демо">
+      <header class="sd-header">
+        <div class="sd-title"><span class="sd-title-mark"><i></i></span><div><small>Балаган безумия</small><h2>Магазин</h2></div></div>
+        <button type="button" id="shopResetInv" class="sd-reset-btn" title="Сбросить инвентарь и цели" aria-label="Сбросить инвентарь и цели"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.5L4.5 8.7M4.5 4.2v4.7h4.7"/></svg></button>
+        <div class="sd-wallet" title="Твоё золото"><span class="sd-coin"></span><b id="shopDemoGold">—</b></div>
+        <button type="button" class="sd-close" data-close-shop aria-label="Закрыть магазин">×</button>
+      </header>
+      <div id="shopDemoHero" class="sd-heroline"></div>
+      <div class="sd-search"><span>⌕</span><input id="shopDemoSearch" type="search" placeholder="Поиск по пулу героя…" autocomplete="off"></div>
+      <div id="shopDemoGrid" class="sd-grid" aria-live="polite"></div>
+      <div id="shopDemoDetail" class="sd-detail"></div>
+      <footer class="sd-quickbuy">
+        <div class="sd-qb-head"><span>Цели сборки</span><em>ПКМ или перетащи предмет сюда — добавить в цели</em><b id="shopDemoTargetCount">0 / 6</b></div>
+        <div id="shopDemoTargets" class="sd-targets"></div>
+      </footer>
+    </aside>
+  </div>
+  <div id="dotaTooltip" class="dota-tip hidden" role="tooltip"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="data/item_pools.js"></script>
+  <script src="data/donation.js"></script>
+  <script src="data/catalog_i18n.js"></script>
+  <script src="i18n_messages.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+@media (prefers-reduced-motion: no-preference) {
+
+  .sd-card.targeted .sd-card-art::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 46%;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 219, 149, .05) 28%, rgba(255, 219, 149, .42) 50%, rgba(255, 219, 149, .05) 72%, transparent 100%);
+    transform: translateX(-220%);
+    animation: sdMotionShimmer 5s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  .bp-auto-toggle[aria-checked="true"] .bp-auto-track {
+    animation: sdMotionBreath 2.8s ease-in-out infinite;
+    will-change: filter;
+  }
+
+  .modal:not(.hidden) .modal-backdrop {
+    animation: sdMotionFade .16s ease-out both;
+  }
+  .modal:not(.hidden) .modal-card {
+    animation: sdMotionCardIn .18s cubic-bezier(.2, .7, .2, 1) both;
+  }
+
+  #shopDonateBtn .sd-donate-heart { position: relative; }
+  #shopDonateBtn::before,
+  #shopDonateBtn::after,
+  #shopDonateBtn .sd-donate-heart::before {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    left: 12px;
+    top: 48%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, #fff3c9 0%, #ffdb95 55%, rgba(226, 171, 86, 0) 100%);
+    box-shadow: 0 0 4px rgba(255, 219, 149, .55);
+  }
+  #shopDonateBtn::before { --spark-dx: -3px; }
+  #shopDonateBtn::after { --spark-dx: 2px; left: 16px; animation-delay: .18s !important; }
+  #shopDonateBtn .sd-donate-heart::before { --spark-dx: 5px; left: 8px; top: 10%; animation-delay: .36s !important; }
+  #shopDonateBtn:hover::before,
+  #shopDonateBtn:hover::after,
+  #shopDonateBtn:hover .sd-donate-heart::before,
+  #shopDonateBtn:focus-visible::before,
+  #shopDonateBtn:focus-visible::after,
+  #shopDonateBtn:focus-visible .sd-donate-heart::before {
+    animation: sdMotionSpark 1.15s ease-out infinite;
+  }
+}
+
+@keyframes sdMotionShimmer {
+  0% { transform: translateX(-220%); opacity: 0; }
+  8% { opacity: .9; }
+  26% { transform: translateX(360%); opacity: 0; }
+  100% { transform: translateX(360%); opacity: 0; }
+}
+@keyframes sdMotionBreath {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(105, 216, 164, .22)) brightness(1); }
+  50% { filter: drop-shadow(0 0 6px rgba(105, 216, 164, .62)) brightness(1.08); }
+}
+@keyframes sdMotionFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sdMotionCardIn {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sdMotionSpark {
+  0% { opacity: 0; transform: translate3d(0, 3px, 0) scale(.55); }
+  22% { opacity: .95; }
+  100% { opacity: 0; transform: translate3d(var(--spark-dx, 0px), -17px, 0) scale(.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-card.targeted .sd-card-art::after,
+  .bp-auto-toggle[aria-checked="true"] .bp-auto-track,
+  .modal:not(.hidden) .modal-backdrop,
+  .modal:not(.hidden) .modal-card,
+  #shopDonateBtn::before,
+  #shopDonateBtn::after,
+  #shopDonateBtn .sd-donate-heart::before { animation: none !important; }
+  .sd-card.targeted .sd-card-art::after { display: none; }
+  .modal:not(.hidden) .modal-card { opacity: 1; transform: none; }
+}

@@ -1,0 +1,159 @@
+/* 3.2.3: крупные подписи в левой шапке и фильтр серых предметов магазина.
+   Новые материалы не подключаются: используются кнопки из design-kit.css. */
+
+/* Левая шапка: три кнопки остаются вертикальным столбцом. */
+.bp-header {
+  height: 136px;
+}
+.bp-actions {
+  width: 160px;
+  gap: 7px;
+  align-items: stretch;
+}
+.bp-actions .sd-version {
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 10px;
+  gap: 6px;
+  justify-content: center;
+  font-size: 11.6px;
+  line-height: 1.1;
+}
+.bp-actions .sd-update-glyph {
+  width: 15px;
+  height: 15px;
+}
+.bp-actions .sd-util-btn {
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  padding: 8px 14px;
+  gap: 9px;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: .15px;
+}
+.bp-actions .sd-donate-btn,
+.bp-actions .bp-settings-btn {
+  height: 40px;
+  min-height: 40px;
+}
+.bp-actions .sd-donate-label,
+.bp-actions .bp-settings-label {
+  display: inline-block;
+  line-height: 1;
+  white-space: nowrap;
+}
+.bp-actions .sd-donate-heart,
+.bp-actions .bp-settings-gear {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+
+@media (max-width: 1180px) {
+  .bp-header {
+    column-gap: 10px;
+  }
+}
+
+/* На узкой левой панели кнопки переходят отдельной строкой под портретом
+   и названием: так подписи остаются целиком видимыми, а портрет — целым. */
+@media (max-width: 980px) {
+  .bp-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    height: auto;
+    min-height: 0;
+    padding: 12px 13px;
+    gap: 10px;
+  }
+  .bp-hero-wrap {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .bp-brand {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .bp-brand h2 {
+    font-size: 16px;
+    line-height: 1.12;
+    letter-spacing: .55px;
+  }
+  .bp-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    align-self: center;
+    align-items: stretch;
+    width: 160px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 700px) {
+  .bp-header {
+    gap: 10px;
+    padding: 12px 13px;
+  }
+  .bp-brand h2 {
+    font-size: 15px;
+    line-height: 1.14;
+    letter-spacing: .45px;
+  }
+  .bp-actions {
+    width: min(100%, 176px);
+    gap: 6px;
+    align-items: stretch;
+  }
+  .bp-actions .sd-version {
+    padding: 4px 10px;
+    font-size: 11.4px;
+  }
+  .bp-actions .sd-util-btn {
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+}
+
+/* Магазин: две галочки рядом со счётчиками. */
+.sd-shop-filters {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  max-width: 100%;
+  min-width: 0;
+}
+.sd-all-items.is-disabled {
+  color: #738b97;
+  opacity: .58;
+  cursor: default;
+}
+.sd-all-items.is-disabled:hover {
+  color: #738b97;
+}
+.sd-all-items.is-disabled .sd-all-check {
+  border-color: #445968;
+  color: transparent;
+  background: rgba(10, 20, 27, .55);
+  box-shadow: none;
+}
+.sd-all-items.is-disabled input {
+  cursor: default;
+}
+
+@media (max-width: 700px) {
+  .sd-shop-filters {
+    gap: 4px 9px;
+  }
+  .sd-shop-count {
+    flex-basis: 100%;
+  }
+}

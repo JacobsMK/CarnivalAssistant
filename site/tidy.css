@@ -1,0 +1,15 @@
+/* Финальная доводка читаемости и отсутствия прокрутки на первом экране. */
+.data { padding: 12px 18px 13px; background: linear-gradient(155deg, rgba(23,36,44,.72), rgba(10,15,19,.72)); }
+.foot__motto a { color: #e2ab56; text-decoration: none; }
+.foot__motto a:hover, .foot__motto a:focus-visible { color: #ffdb95; text-decoration: underline; }
+.data__head { margin-bottom: 6px; }
+.data p, .ocr-details { font-size: 13.6px; line-height: 1.55; }
+.data p + p, .data > p + .ocr-details, .data > .ocr-details + p { margin-top: 3px; }
+.data__choice { margin-top: 6px !important; padding: 5px 9px; border-left: 2px solid rgba(226,171,86,.5); color: #b8ab96; background: rgba(226,171,86,.045); }
+@media (max-width: 640px) {
+  .data { padding: 10px 12px 11px; }
+  .data p, .ocr-details { font-size: 12.8px; line-height: 1.48; }
+  .data__head { margin-bottom: 4px; }
+  .data__choice { padding: 4px 7px; }
+  .foot { margin-top: 4px; }
+}

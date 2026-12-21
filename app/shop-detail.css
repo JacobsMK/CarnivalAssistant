@@ -1,0 +1,65 @@
+/* Нижняя карточка выбранного предмета: широкий игровой блок, состав крупнее, без пустоты справа. */
+.sd-card.selected { border-color: #f3cc82; box-shadow: 0 0 0 1px rgba(255,222,158,.2), 0 0 14px rgba(235,181,96,.25), 0 4px 10px rgba(0,0,0,.42); }
+.sd-card.targeted.selected { border-color: #7de6f8; box-shadow: 0 0 0 1px #154454, 0 0 0 2px #56daef, 0 0 18px rgba(74,212,240,.43), 0 5px 12px rgba(0,0,0,.46); }
+.sd-qb-head em { margin-left: 11px; margin-right: auto; color: #6f8c9b; font-family: var(--font); font-size: 9px; line-height: 1.1; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.sd-detail { display: flex; align-items: center; height: clamp(141px, 14vh, 144px); padding: 8px 18px 7px; }
+.sd-detail-card { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 24px; width: 100%; }
+.sd-d-head { flex: 0 1 315px; min-width: 240px; gap: 11px; }
+.sd-d-icon { width: 61px; height: 44px; border-color: #7895a4; box-shadow: 0 2px 6px rgba(0,0,0,.38); }
+.sd-d-head h3 { font-size: 15.5px; letter-spacing: .55px; }
+.sd-d-meta { gap: 10px; margin-top: 4px; font-size: 9.3px; }
+button.sd-d-rate { padding: 0 0 1px; border: 0; border-bottom: 1px dotted #6fbf9f; color: #9fe0c1; background: transparent; font: inherit; font-weight: 650; cursor: help; }
+button.sd-d-rate:hover, button.sd-d-rate:focus-visible { outline: none; border-bottom-style: solid; border-bottom-color: #c8ffe6; color: #e0fff0; text-shadow: 0 0 7px rgba(112,230,177,.35); }
+.sd-d-info { flex: 1 1 390px; min-width: 0; margin-top: 0; }
+.sd-d-recipe { min-height: 0; padding: 0; }
+.sd-d-ingredients { flex-wrap: wrap; justify-content: center; gap: 7px 9px; width: 100%; }
+.sd-ing { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 46px; padding: 2px; border-radius: 3px; cursor: pointer; transition: transform .14s ease, filter .14s ease, border-color .14s ease; }
+.sd-ing img { display: block; width: 100%; height: 100%; border-radius: 2px; object-fit: cover; }
+.sd-ing b { position: absolute; right: -4px; bottom: -4px; padding: 1px 4px; border: 1px solid #a98052; border-radius: 2px; color: #ffe0a1; background: #221a12; box-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: 9.6px; line-height: 1.1; }
+.sd-ing:hover, .sd-ing:focus-visible { outline: none; z-index: 2; transform: translateY(-2px) scale(1.07); filter: brightness(1.14); box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 10px rgba(121,190,214,.14); }
+.sd-ing-plus { font-size: 17px; margin: 0 1px; }
+.sd-d-more { font-size: 9.2px; }
+.sd-target-slot { height: 72px; }
+.sd-target-slot.filled .sd-target-main img { height: min(56px, 5vw) !important; width: auto; max-width: 100%; }
+.sd-target-slot-num { width: 19px; height: 19px; font-size: 10px; }
+.sd-target-remove { width: 22px; height: 22px; padding: 3px; }
+.sd-target-remove svg { width: 14px; height: 14px; }
+/* Расшифровка процента побед по нажатию на подчёркнутую надпись. */
+.wr-popover { position: fixed; z-index: 500; width: min(370px, calc(100vw - 24px)); padding: 13px 14px 12px; border: 1px solid #8b7654; border-radius: 4px; color: #dce7eb; background: radial-gradient(ellipse at 15% 0%, rgba(82,112,124,.24), transparent 46%), linear-gradient(160deg, #26333c, #111a21 62%, #0b1218); box-shadow: 0 10px 28px rgba(0,0,0,.66), inset 0 1px 0 rgba(229,241,246,.08); animation: wrPopIn .16s ease; }
+@keyframes wrPopIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.wr-pop-head { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #3a505d; }
+.wr-pop-head > div { min-width: 0; flex: 1; }
+.wr-pop-head small { display: block; color: #d4aa69; font-family: var(--display); font-size: 8.3px; line-height: 1.1; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.wr-pop-head b { display: block; overflow: hidden; margin-top: 3px; color: #f2f4ed; font-family: var(--display); font-size: 14px; line-height: 1.15; font-weight: 700; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.wr-pop-close { flex: none; width: 25px; height: 25px; padding: 0; border: 1px solid #596c79; border-radius: 2px; color: #bdcbd1; background: rgba(8,15,20,.55); font-size: 18px; line-height: 1; cursor: pointer; }
+.wr-pop-close:hover { border-color: #e5ba74; color: #ffe2ab; }
+.wr-pop-big { display: flex; align-items: center; gap: 11px; margin-top: 10px; }
+.wr-pop-big strong { color: #b8f3d4; font-family: var(--display); font-size: 30px; line-height: 1; font-weight: 700; text-shadow: 0 0 12px rgba(108,225,170,.24); }
+.wr-pop-big span { color: #9db3be; font-size: 9.5px; line-height: 1.35; }
+.wr-pop-math { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.wr-pop-math > div { padding: 6px 7px; border: 1px solid #3d5462; border-radius: 2px; background: rgba(8,15,21,.45); }
+.wr-pop-math span { display: block; color: #8199a6; font-size: 8.4px; line-height: 1.2; }
+.wr-pop-math b { display: block; margin-top: 3px; color: #f0d8a6; font-size: 11px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.wr-popover p { margin: 9px 0 0; color: #b8c7cc; font-size: 9.8px; line-height: 1.45; }
+.wr-pop-base { margin-top: 8px; padding-top: 7px; border-top: 1px solid #334955; color: #a6b8c0; font-size: 9.4px; line-height: 1.3; }
+.wr-pop-base b { color: #d4e7e1; font-weight: 650; }
+.wr-pop-base i { margin: 0 5px; color: #c5995b; font-style: normal; }
+.sd-card[draggable="true"] { cursor: grab; -webkit-user-drag: element; user-select: none; touch-action: none; }
+.sd-card .sd-card-art, .sd-card .sd-card-art * { pointer-events: none; }
+.sd-card.dragging { opacity: 1; filter: none; border-color: #7de6f8; box-shadow: 0 0 0 1px rgba(125,230,248,.34), 0 0 15px rgba(74,212,240,.32), 0 4px 10px rgba(0,0,0,.42); }
+.sd-quickbuy, .bp-targets { transition: background .14s ease, box-shadow .14s ease; }
+.sd-quickbuy.drag-over { background: linear-gradient(180deg, #1d3e4b, #102a34); box-shadow: inset 0 0 0 2px #62d9f1, inset 0 0 22px rgba(76,206,233,.16); }
+.bp-targets.drag-over { background: rgba(29,65,80,.68); box-shadow: inset 0 0 0 2px #62d9f1; }
+@media (max-width: 680px) {
+  .sd-detail { height: 156px; padding-left: 13px; padding-right: 13px; }
+  .sd-ing { width: 58px; height: 42px; }
+  .sd-d-head { flex-basis: 220px; }
+  .sd-d-head h3 { overflow: visible; font-size: 13.5px; line-height: 1.15; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  .sd-qb-head em { display: none; }
+  .sd-qb-head b { white-space: nowrap; }
+  .sd-target-slot { height: 58px; }
+  .sd-target-main { padding: 1px; }
+  .sd-target-main img { height: 29px !important; }
+  .sd-target-remove { width: 17px; height: 17px; right: 2px; top: 2px; }
+  .sd-target-slot-num { width: 15px; height: 15px; font-size: 8px; }
+}

@@ -1,0 +1,3 @@
+/* Общий игровой принцип: основной экран масштабируется целиком под окно. */
+html { overflow-x: hidden; }
+.app-shell { transform-origin: top center; }

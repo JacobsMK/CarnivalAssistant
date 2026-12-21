@@ -1,0 +1,64 @@
+/* Крупнее подписи и проценты: интерфейс читается без напряжения. */
+.bp-title { font-size: 11.6px; letter-spacing: .55px; }
+.sd-card { animation: none !important; }
+.bp-title b { font-size: 11.8px; }
+.bp-inv-empty-note { font-size: 11.4px; }
+.bp-inv-item b { font-size: 9.6px; padding: 1px 4px; }
+.bp-add-manual { font-size: 11.2px; }
+.bp-target > span { width: 21px; height: 21px; font-size: 10.6px; }
+.bp-tree-head small { font-size: 10px; letter-spacing: .65px; }
+.bp-tree-head b { font-size: 15px; }
+.bp-root-state { padding: 3px 7px; font-size: 9.3px; }
+.bp-node-text b { font-size: 11.6px; }
+.bp-node-text small { margin-top: 2px; font-size: 9.8px; }
+.bp-branch.root > .bp-node .bp-node-text b { font-size: 15px; }
+.bp-branch.root > .bp-node .bp-node-text small { font-size: 10px; }
+.bp-actions .sd-version { font-size: 10.2px; }
+.bp-actions .sd-util-btn { font-size: 10.5px; }
+.sd-title small { font-size: 9.6px; }
+.sd-shop-summary { font-size: 12.4px; }
+.sd-search input { font-size: 13px; }
+.sd-group-title { font-size: 10.8px; letter-spacing: .6px; }
+.sd-group-title b { padding: 0 5px; font-size: 9.4px; line-height: 12px; }
+.sd-rate { padding: 1px 4px; font-size: 9.6px; line-height: 1.25; }
+.sd-owned-badge { padding: 2px 5px; font-size: 9.7px; }
+.sd-target-num { width: 22px; height: 22px; font-size: 12px; }
+.sd-qb-head { font-size: 11.2px; }
+.sd-qb-head b { font-size: 12.2px; }
+.sd-qb-head em { font-size: 10.3px; }
+.sd-d-head h3 { font-size: 17px; }
+.sd-d-meta { font-size: 11.2px; }
+.sd-detail-empty { font-size: 12px; }
+.wr-popover p { font-size: 11.4px; }
+.wr-pop-base { font-size: 10.8px; }
+.wr-pop-math span { font-size: 9.8px; }
+.wr-pop-math b { font-size: 12.4px; }
+.wr-pop-head small { font-size: 9.5px; }
+
+/* Всплывающая подсказка предмета: крупнее текст и состав. */
+.dota-tip { width: 372px; }
+.dota-tip .tt-name { font-size: 18.5px; }
+.dota-tip .tt-type { font-size: 10.8px; }
+.dota-tip .tt-ability { margin-top: 11px; font-size: 13px; }
+.dota-tip .tt-stat { font-size: 13.4px; line-height: 1.45; }
+.dota-tip .tt-val { font-size: 13.8px; }
+.dota-tip .tt-label { font-size: 13.2px; }
+.dota-tip .tt-desc { max-height: 390px; font-size: 13.2px; line-height: 1.48; }
+.dota-tip .tt-note { font-size: 11.2px; }
+.tt-recipe-head small { font-size: 10.8px; }
+.tt-ing { flex-basis: 82px; width: 82px; }
+.tt-ing-pic { width: 70px; height: 44px; }
+.tt-ing small { font-size: 10.4px; }
+.tt-ing-pic b { font-size: 10.2px; }
+.tt-recipe-or { font-size: 9.6px; }
+@media (max-width: 700px) {
+  .bp-title { font-size: 10.6px; }
+  .bp-title b { font-size: 10.8px; }
+  .bp-tree-head small { font-size: 9.4px; }
+  .bp-tree-head b { font-size: 13px; }
+  .bp-node-text b { font-size: 11px; }
+  .bp-node-text small { font-size: 9.2px; }
+  .bp-actions .sd-version { font-size: 9.5px; }
+  .bp-actions .sd-util-btn { font-size: 9.5px; }
+  .sd-shop-summary { font-size: 11px; }
+}

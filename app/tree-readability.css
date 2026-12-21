@@ -1,0 +1,13 @@
+/* 3.2.10: читаемый минимум масштаба дерева и аккуратная внутренняя панорама. */
+.bp-tree-scroll.is-pannable {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8c784e rgba(8, 13, 17, .45);
+}
+.bp-tree-scroll.is-pannable::-webkit-scrollbar { width: 8px; height: 8px; }
+.bp-tree-scroll.is-pannable::-webkit-scrollbar-track { background: rgba(8, 13, 17, .45); border-radius: 4px; }
+.bp-tree-scroll.is-pannable::-webkit-scrollbar-thumb { background: #6f5a38; border-radius: 4px; }
+.bp-tree-scroll.is-pannable::-webkit-scrollbar-thumb:hover { background: #a18250; }
+.bp-tree-scroll.is-pannable:focus-visible { outline: 2px solid #69d8a4; outline-offset: -2px; border-radius: 3px; }
+.bp-tree.icons-only .bp-node[data-tip-id] { cursor: help; }

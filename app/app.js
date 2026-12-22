@@ -8,12 +8,63 @@
   // OpenDota Scepter встречается 48 раз, Blessing — ни разу. Эти апгрейды
   // общей Dota в графе эволюций не показываем.
   const EVO_EXCLUDED = new Set(['item_ultimate_scepter_2', 'item_ultimate_scepter_roshan']);
+  // Сборка build 7045: записи каталога с ItemPurchasable=0 или IsObsolete=1.
+  // Оставляем их в каталоге для истории, но не предлагаем как цель/улучшение.
+  const UNAVAILABLE_ITEM_IDS = new Set([
+    'item_aghanims_shard_roshan', 'item_caster_rapier', 'item_cheese', 'item_cornucopia',
+    'item_courier', 'item_eternal_shroud', 'item_flying_courier', 'item_helm_of_the_overlord',
+    'item_javelin', 'item_pocket_roshan', 'item_refresher_shard', 'item_royale_with_cheese',
+    'item_stout_shield', 'item_tango_single', 'item_tome_of_knowledge', 'item_trident',
+    'item_ultimate_scepter_roshan', 'item_ward_dispenser'
+  ]);
+  // В каталоге есть исторические записи с циклом или отсутствующим компонентом
+  // (Ward Dispenser). Помечаем их и исключаем из целей, чтобы обход рецептов
+  // оставался конечным даже для старых сохранений.
+  const BROKEN_RECIPE_ITEMS = new Set();
+  for (const startId of Object.keys(I)) {
+    if (!I[startId]?.recipe) continue;
+    const visiting = new Set(), done = new Set();
+    let bad = false;
+    const visit = tid => {
+      if (bad) return;
+      if (visiting.has(tid)) { bad = true; return; }
+      if (done.has(tid)) return;
+      visiting.add(tid);
+      const recipe = I[tid]?.recipe;
+      if (recipe) for (const opt of recipe.options || []) for (const dep of opt) {
+        if (!I[dep]) { bad = true; return; }
+        visit(dep);
+        if (bad) return;
+      }
+      visiting.delete(tid); done.add(tid);
+    };
+    visit(startId);
+    if (bad) BROKEN_RECIPE_ITEMS.add(startId);
+  }
   const EVO_HAS_PARENT = new Set(Object.entries(I).filter(([tid]) => !EVO_EXCLUDED.has(tid)).flatMap(([, it]) => (it.recipe?.options || []).flat()));
   const EVO_PARENTS = {};
   for (const [tid, it] of Object.entries(I)) {
     if (EVO_EXCLUDED.has(tid)) continue;
     for (const opt of it.recipe?.options || []) for (const child of new Set(opt)) (EVO_PARENTS[child] ||= new Set()).add(tid);
   }
+  // В Dota одновременно можно носить только одну пару обуви. Все апгрейды
+  // Boots of Speed (включая Sabatons/Slippers от Phase и Treads of Ermacor от
+  // Power Treads) — одна взаимоисключающая группа. Это правило выводим из
+  // рецептов, а не из слов в названиях: Band of Elvenskin к обуви не относится.
+  // Маски, орбы и Quarterstaff так не группируем — их можно копить и строить
+  // из них несколько разных предметов.
+  const BOOTS_ROOT = 'item_boots';
+  const BOOT_BRANCH = {};
+  for (const branch of EVO_PARENTS[BOOTS_ROOT] || []) {
+    const stack = [branch], seen = new Set();
+    while (stack.length) {
+      const id = stack.pop();
+      if (!id || id === BOOTS_ROOT || seen.has(id)) continue;
+      seen.add(id); BOOT_BRANCH[id] = branch;
+      for (const parent of EVO_PARENTS[id] || []) if (parent !== BOOTS_ROOT) stack.push(parent);
+    }
+  }
+  const BOOTS_GROUP = new Set([BOOTS_ROOT, ...Object.keys(BOOT_BRANCH)]);
   const EVO_HERO_TARGETS = {};
   const HERO_ITEM_POOLS = window.CARNIVAL_ITEM_POOLS?.heroes || {};
   // Постоянные места на доске пула: набор и порядок одинаковы для всех героев.
@@ -88,7 +139,8 @@
   function loadTargets() {
     let raw; try { raw = JSON.parse(localStorage.getItem(LS.target) || '[]'); } catch { raw = localStorage.getItem(LS.target) || ''; }
     const arr = Array.isArray(raw) ? raw : typeof raw === 'string' && raw ? [raw] : [];
-    return [...new Set(arr.filter(id => typeof id === 'string' && I[id]))].slice(0, 6);
+    const rememberedHero = localStorage.getItem(LS.recipeHero) !== null ? localStorage.getItem(LS.recipeHero) : (localStorage.getItem(LS.lastHero) || '');
+    return filterBootTargets([...new Set(arr.filter(id => typeof id === 'string' && isOfferableItem(id, rememberedHero)))]).slice(0, 6);
   }
   function saveTargets() { localStorage.setItem(LS.target, JSON.stringify(state.targetIds)); }
   function saveManual() { localStorage.setItem(LS.manual, JSON.stringify(state.manual)); }
@@ -153,6 +205,38 @@
     }
     return out;
   }
+  function isBootSlotItem(id) { return BOOTS_GROUP.has(id); }
+  function isOfferableItem(id, hero = '') {
+    if (!I[id] || UNAVAILABLE_ITEM_IDS.has(id) || EVO_EXCLUDED.has(id) || BROKEN_RECIPE_ITEMS.has(id)) return false;
+    const valid = heroEvoTargets(hero);
+    return !hero || !valid || valid.has(id);
+  }
+  // Не больше одной ветки обуви среди целей; ступени одной ветки (Power Treads
+  // → Treads of Ermacor) образуют один путь и не конфликтуют между собой.
+  function filterBootTargets(ids) {
+    let branch = null;
+    return ids.filter(id => {
+      const b = BOOT_BRANCH[id];
+      if (!b) return true;
+      if (branch && b !== branch) return false;
+      branch = b; return true;
+    });
+  }
+  function primaryOwnedBootBranch(inv = invTotals()) {
+    const owned = Object.keys(inv).filter(id => inv[id] > 0 && BOOT_BRANCH[id])
+      .sort((a, b) => (I[b]?.cost || 0) - (I[a]?.cost || 0) || itemName(a).localeCompare(itemName(b), 'ru'));
+    return owned.length ? BOOT_BRANCH[owned[0]] : null;
+  }
+  function ownedBootConflict(id, inv = invTotals()) {
+    const branch = BOOT_BRANCH[id]; if (!branch) return null;
+    const owned = Object.keys(inv).filter(x => inv[x] > 0 && BOOT_BRANCH[x] && BOOT_BRANCH[x] !== branch)
+      .sort((a, b) => (I[b]?.cost || 0) - (I[a]?.cost || 0) || itemName(a).localeCompare(itemName(b), 'ru'));
+    return owned[0] || null;
+  }
+  function ownedBootConflictHint(id, inv = invTotals()) {
+    const owned = ownedBootConflict(id, inv);
+    return owned ? `В инвентаре уже есть ${itemName(owned)}: другая пара обуви не собирается.` : '';
+  }
   function effectiveGold() {
     const raw = String($('#goldInput')?.value ?? '').trim();
     if (raw !== '' && Number.isFinite(Number(raw))) return Math.max(0, Math.floor(Number(raw)));
@@ -161,17 +245,18 @@
   }
 
   // ----- Crafting feasibility -------------------------------------------------
-  function obtainPlan(id, counts) {
+  function obtainPlan(id, counts, seen = new Set()) {
     if ((counts[id] || 0) > 0) { const next = { ...counts }; next[id]--; return { left: next, cost: 0 }; }
     const it = I[id];
-    if (!it || !it.recipe) return null;
+    if (!it || !it.recipe || seen.has(id) || BROKEN_RECIPE_ITEMS.has(id)) return null;
+    const nextSeen = new Set(seen); nextSeen.add(id);
     let best = null;
     for (const opt of it.recipe.options) {
       let cur = { ...counts };
       let cost = it.recipe.fee;
       let ok = true;
       for (const dep of opt) {
-        const step = obtainPlan(dep, cur);
+        const step = obtainPlan(dep, cur, nextSeen);
         if (step === null) { ok = false; break; }
         cur = step.left; cost += step.cost;
       }
@@ -186,17 +271,25 @@
   }
   function recipeStatus(a, inv = invTotals()) {
     if ((inv[a.id] || 0) > 0) return { cls: 'already', label: 'Уже есть', hint: 'Реликвия уже отмечена в вашем инвентаре.' };
+    const bootConflictHint = ownedBootConflictHint(a.id, inv);
+    if (bootConflictHint) return { cls: 'blocked', label: 'Другая пара обуви', hint: bootConflictHint };
     const direct = a.options.some(opt => optionSatisfied(opt, inv));
+    const fee = Number(a.fee || 0);
     if (direct) {
       const gold = effectiveGold();
-      if (gold !== null && a.fee > 0 && gold < a.fee) return { cls: 'near', label: `Не хватает ${fmt(a.fee - gold)} з.`, hint: 'Все компоненты есть, но указанного золота не хватает на рецепт.', fee: a.fee };
-      if (gold !== null) return { cls: 'now', label: 'Можно собрать', hint: 'Все компоненты есть, золота на рецепт хватает.', fee: a.fee };
-      return { cls: 'now', label: a.fee > 0 ? 'Комплект есть' : 'Можно собрать', hint: a.fee > 0 ? 'Все компоненты есть. Нужно оплатить рецепт в лавке; золото можно указать вверху.' : '', fee: a.fee };
+      if (fee > 0 && (gold === null || gold < fee)) {
+        const short = gold === null ? fee : fee - gold;
+        return { cls: 'near', label: `Комплект есть · не хватает ${fmt(short)} з.`, hint: gold === null ? `Все компоненты есть. Нужно оплатить рецепт: ${fmt(fee)} з. Укажи золото вверху, чтобы проверить.` : 'Все компоненты есть, но указанного золота не хватает на рецепт.', fee };
+      }
+      return { cls: 'now', label: 'Можно собрать', hint: fee > 0 ? 'Все компоненты есть, золота на рецепт хватает.' : '', fee };
     }
     const plan = obtainPlan(a.id, { ...inv });
     if (plan !== null) {
       const gold = effectiveGold();
-      if (gold !== null && gold < plan.cost) return { cls: 'via-short', label: `Не хватает ${fmt(plan.cost - gold)} з.`, hint: `Детали собираются из вашего инвентаря, но на рецепты по пути нужно ${fmt(plan.cost)} з.`, cost: plan.cost };
+      if (plan.cost > 0 && (gold === null || gold < plan.cost)) {
+        const short = gold === null ? plan.cost : plan.cost - gold;
+        return { cls: 'via-short', label: gold === null ? `Нужно ${fmt(short)} з.` : `Не хватает ${fmt(short)} з.`, hint: `Детали собираются из вашего инвентаря, но на рецепты по пути нужно ${fmt(plan.cost)} з.${gold === null ? ' Укажи золото вверху, чтобы проверить.' : ''}`, cost: plan.cost };
+      }
       return { cls: 'via', label: 'По частям', hint: plan.cost > 0 ? `Можно собрать по частям: хотя бы один недостающий компонент сам собирается из ваших предметов. На рецепты по пути нужно ${fmt(plan.cost)} з.` : 'Промежуточные предметы собираются из вашего инвентаря.', cost: plan.cost };
     }
     if (hasOwnedIngredient(a.id, inv)) return { cls: 'path', label: 'Твой предмет в рецепте', hint: 'В этой сборке используется предмет из твоего инвентаря. Нажми на иконку, чтобы раскрыть цепочку эволюций.' };
@@ -207,6 +300,11 @@
     const it = I[id];
     if (!it || !it.recipe) return false;
     return obtainPlan(id, { ...inv }) !== null;
+  }
+  function canCraftWithGold(id, inv, gold = effectiveGold()) {
+    if ((inv[id] || 0) > 0) return true;
+    const plan = obtainPlan(id, inv); if (plan === null) return false;
+    return plan.cost === 0 || (gold !== null && gold >= plan.cost);
   }
   // Есть ли в дереве предмета хоть один имеющийся ингредиент на любой глубине.
   // Это подсвечивает цепочки Morbid Mask → Mask of Madness → следующая эволюция.
@@ -517,44 +615,43 @@
     }
     return null;
   }
-  function ownedWeight(id, inv, seen = new Set()) {
-    if ((inv[id] || 0) > 0) return 100;
-    const recipe = I[id]?.recipe; if (!recipe || seen.has(id)) return 0;
-    const next = new Set(seen); next.add(id); let best = 0;
-    for (const opt of recipe.options) {
-      let score = 0;
-      for (const dep of opt) score += ownedWeight(dep, inv, new Set(next));
-      best = Math.max(best, score);
-    }
-    return best;
-  }
   function bestRecipeOption(recipe, inv) {
-    let best = recipe.options[0], top = -1;
+    let best = recipe.options[0], bestScore = null;
     for (const opt of recipe.options) {
-      let score = 0;
-      for (const dep of opt) score += ownedWeight(dep, inv);
-      if (score > top) { top = score; best = opt; }
+      // Учитываем количество: один Bracer не закрывает Bracer×2.
+      const req = optionRequirements(opt);
+      let have = 0, missing = 0;
+      for (const [dep, qty] of Object.entries(req)) {
+        const h = Math.min(inv[dep] || 0, qty);
+        have += h; missing += qty - h;
+      }
+      const score = [missing === 0 ? 1 : 0, have, -missing];
+      if (!bestScore || score[0] > bestScore[0] || (score[0] === bestScore[0] && (score[1] > bestScore[1] || (score[1] === bestScore[1] && score[2] > bestScore[2])))) {
+        best = opt; bestScore = score;
+      }
     }
     return best;
   }
   function bestBuildOption(a, inv) { return bestRecipeOption(I[a.id]?.recipe || { options: a.options }, inv); }
   function goalNeeds(a, inv) {
     const left = { ...inv }, missing = {}; let gold = a.fee || 0;
-    const consume = (id, qty) => {
+    const consume = (id, qty, seen = new Set()) => {
       if (qty <= 0) return;
       const have = left[id] || 0, take = Math.min(have, qty);
       if (take) { left[id] = have - take; qty -= take; }
       if (qty <= 0) return;
       const recipe = I[id]?.recipe;
-      if (!recipe) { missing[id] = (missing[id] || 0) + qty; return; }
+      if (!recipe || BROKEN_RECIPE_ITEMS.has(id) || seen.has(id)) { missing[id] = (missing[id] || 0) + qty; return; }
+      const nextSeen = new Set(seen); nextSeen.add(id);
       gold += (recipe.fee || 0) * qty;
       const opt = bestRecipeOption(recipe, left);
-      for (const dep of opt) consume(dep, qty);
+      for (const dep of opt) consume(dep, qty, nextSeen);
     };
     for (const dep of bestBuildOption(a, inv)) consume(dep, 1);
     return { missing, gold };
   }
   function buildNeedsHtml(a, s, inv) {
+    if (s.cls === 'blocked') return `<span class="build-needs"><span class="need-chip blocked" title="${esc(s.hint || '')}">${esc(s.label || 'Другая пара обуви')}</span></span>`;
     const needed = goalNeeds(a, inv), chips = [];
     for (const [id, short] of Object.entries(needed.missing)) {
       const img = iconUrl(id);
@@ -664,7 +761,7 @@
       for (const e of reverse[id] || []) {
         // Показываем только цели из официального пула героя и их рецептные
         // составляющие. Если Vladimir's Offering герою недоступен — его нет.
-        if (validTargets && !validTargets.has(e.target)) continue;
+        if (!isOfferableItem(e.target, hero)) continue;
         const req = optionRequirements(e.opt); req[id] = (req[id] || 0) - 1; if (req[id] <= 0) delete req[id];
         let score = 0;
         for (const [dep, qty] of Object.entries(req)) score += (inv[dep] || 0) >= qty ? 1000 : (inv[dep] || 0) > 0 ? 100 : canSingleFromInv(dep, inv) ? 50 : 0;
@@ -676,10 +773,20 @@
     const dagonLevel = id => { const m = /^item_dagon(?:_(\d))?$/.exec(id); return m ? Number(m[1] || 1) : 0; };
     const evoName = id => { const lvl = dagonLevel(id); return lvl ? `Dagon ${lvl}` : itemName(id); };
     const evoOutcomes = (parentId, trail) => {
-      const next = parentChoices(parentId).filter(e => !trail.includes(e.target));
+      const ownedBootBranch = parentId === BOOTS_ROOT ? primaryOwnedBootBranch(inv) : null;
+      const next = parentChoices(parentId).filter(e => !trail.includes(e.target) && (!ownedBootBranch || BOOT_BRANCH[e.target] === ownedBootBranch));
       if (!next.length) return '';
+      const bootChoices = isBootSlotItem(parentId) && next.length > 1;
+      const feasibleBoots = bootChoices ? next.filter(e => !(inv[e.target] || 0) && canCraftWithGold(e.target, inv)).map(e => e.target) : [];
+      const craftableBoot = feasibleBoots.length > 1 ? recommendedBootChoice(feasibleBoots, hero) : null;
       return `<div class="evo-outcomes">${next.map(e => {
-        const have = (inv[e.target] || 0) > 0, can = !have && canSingleFromInv(e.target, inv);
+        const have = (inv[e.target] || 0) > 0;
+        let can = !have && canCraftWithGold(e.target, inv);
+        // Из одной пары Boots of Speed можно собрать только один вариант обуви.
+        // Если несколько веток формально сходятся из инвентаря, синей «собирается»
+        // отмечаем только рекомендованную по матчам героя; остальные остаются
+        // нейтральными возможными результатами.
+        if (bootChoices && can && feasibleBoots.length > 1 && e.target !== craftableBoot) can = false;
         const cls = have ? 'owned' : can ? 'craftable' : 'feeds';
         const kind = BY_ID[e.target] ? 'relic' : 'ordinary';
         const mark = have ? '✓' : can ? '↳' : '◆';
@@ -704,7 +811,7 @@
       while (stack.length) {
         const cur = stack.pop();
         for (const target of EVO_PARENTS[cur] || []) {
-          if (validTargets && !validTargets.has(target)) continue;
+          if (!isOfferableItem(target, hero)) continue;
           if (BY_ID[target] && target !== id && !found.includes(target)) found.push(target);
           if (!seen.has(target)) { seen.add(target); stack.push(target); }
         }
@@ -746,6 +853,7 @@
     // До шести целевых предметов выбираются кликом по ярким иконкам пула героя.
     const targetRows = state.targetIds.map(id => {
       const it = I[id]; if (!it) return null;
+      if (!isOfferableItem(id, hero)) return null;
       const a = BY_ID[id] || { id, name: itemName(id), cost: it.cost || 0, fee: it.recipe?.fee || 0, options: it.recipe?.options || [[id]], heroes: [], kind: 'item' };
       return { a, s: statusOf[id] || recipeStatus(a, inv) };
     }).filter(Boolean);
@@ -771,24 +879,35 @@
     const it = I[id]; if (!it) return '';
     const have = inv[id] || 0, enough = have >= qty, recipe = it.recipe;
     let craft = false, kids = '';
-    if (recipe?.options?.length && (isRoot || !enough)) {
+    if (recipe?.options?.length && !BROKEN_RECIPE_ITEMS.has(id) && (isRoot || !enough)) {
       const opt = bestRecipeOption(recipe, inv), req = optionRequirements(opt);
       const entries = Object.entries(req);
       craft = entries.length > 0;
       if (craft && depth < 5) kids = entries.map(([dep, q]) => buildPaneNode(dep, q, inv, depth + 1)).join('');
     }
     const status = isRoot ? 'root' : enough ? 'have' : craft ? 'craft' : 'missing';
-    const note = enough ? `в инвентаре ${have}` : craft ? 'собирается' : `нужно ещё ${Math.max(0, qty - have)}`;
+    const deficit = Math.max(0, qty - have);
+    const note = enough ? `в инвентаре ${have}` : have > 0 ? `ещё ${deficit} шт.` : craft ? 'собирается' : `нужно ещё ${deficit}`;
     const num = isRoot && state.targetIds.includes(id) ? `<span class="bp-root-num">${state.targetIds.indexOf(id) + 1}</span>` : '';
-    return `<div class="bp-branch ${status}"><div class="bp-node" data-tip-id="${esc(id)}" aria-label="${esc(itemName(id))}"><span class="bp-node-icon"><img src="${esc(iconUrl(id))}" alt="">${qty > 1 ? `<i>×${qty}</i>` : ''}</span><span class="bp-node-text"><b>${esc(itemName(id))}</b><small>${note}</small></span>${num}</div>${kids ? `<div class="bp-children">${kids}</div>` : ''}</div>`;
+    const fee = Number(recipe?.fee || 0);
+    const feeBadge = fee > 0 && (isRoot || !enough) ? `<span class="bp-node-fee" title="Свиток рецепта">${fmt(fee)} з.</span>` : '';
+    return `<div class="bp-branch ${status}"><div class="bp-node" data-tip-id="${esc(id)}" aria-label="${esc(itemName(id))}"><span class="bp-node-icon"><img src="${esc(iconUrl(id))}" alt="">${qty > 1 ? `<i>×${qty}</i>` : ''}</span><span class="bp-node-text"><b>${esc(itemName(id))}</b><small>${note}</small></span>${num}${feeBadge}</div>${kids ? `<div class="bp-children">${kids}</div>` : ''}</div>`;
   }
   // Обзор для предмета из инвентаря: куда его можно развить по рецептам.
   // Показываем все уникальные направления (в каталоге их не больше 20 на предмет):
   // прямые результаты — карточками, дальние — компактными чипами. Это конечный
   // обзор, а не рекурсивное дерево, поэтому он не разрастается бесконечно.
-  function buildInventoryOverviewHtml(id, inv) {
+  function buildInventoryOverviewHtml(id, inv, hero = state.recipe.hero || '') {
     const isRelic = tid => Boolean(BY_ID[tid]);
-    const usable = tid => Boolean(tid && tid !== id && I[tid] && iconUrl(tid) && !EVO_EXCLUDED.has(tid));
+    const bootFocus = isBootSlotItem(id);
+    const heroTargets = heroEvoTargets(hero);
+    // Официальный пул героя ограничивает все направления, не только обувь.
+    // Без выбранного героя heroTargets === null, поэтому ничего не скрываем.
+    const bootBranch = bootFocus ? (id === BOOTS_ROOT ? primaryOwnedBootBranch(inv) : BOOT_BRANCH[id]) : null;
+    const usable = tid => {
+      if (!tid || tid === id || !I[tid] || !iconUrl(tid) || !isOfferableItem(tid, hero)) return false;
+      return !bootBranch || BOOT_BRANCH[tid] === bootBranch;
+    };
     const parents = tid => [...(EVO_PARENTS[tid] || [])].filter(usable);
     const directSet = new Set(parents(id));
     const depths = new Map([[id, 0]]), queue = [id];
@@ -803,36 +922,74 @@
     const order = (a, b) => Number(isRelic(b)) - Number(isRelic(a)) || (I[b].cost || 0) - (I[a].cost || 0) || itemName(a).localeCompare(itemName(b), 'ru');
     const direct = [...directSet].sort(order);
     const further = [...depths.keys()].filter(tid => tid !== id && !directSet.has(tid)).sort(order);
-    const depClass = (dep, need) => (inv[dep] || 0) >= need ? 'have' : canSingleFromInv(dep, inv) ? 'craft' : 'missing';
+    const bootAlternatives = bootFocus && direct.length > 1;
+    const recommendedId = bootAlternatives ? recommendedBootChoice(direct, hero) : null;
+    if (recommendedId) direct.sort((a, b) => Number(b === recommendedId) - Number(a === recommendedId));
+    const remaining = { ...inv };
+    if ((remaining[id] || 0) > 0) { remaining[id]--; if (!remaining[id]) delete remaining[id]; }
+    const depClass = (dep, need, counts = inv) => (counts[dep] || 0) >= need ? 'have' : canSingleFromInv(dep, counts) ? 'craft' : 'missing';
     const recipeOptionUsing = target => {
       const recipe = I[target]?.recipe; if (!recipe?.options?.length) return null;
-      const using = recipe.options.filter(opt => opt.includes(id));
-      return bestRecipeOption({ options: using.length ? using : recipe.options }, inv);
+      return bestRecipeOption(recipe, inv);
     };
     const directHtml = direct.map(tid => {
-      const relic = isRelic(tid), opt = recipeOptionUsing(tid), req = opt ? optionRequirements(opt) : {};
+      const relic = isRelic(tid), recipe = I[tid]?.recipe, opt = recipeOptionUsing(tid), req = opt ? optionRequirements(opt) : {};
       // Один экземпляр выбранного предмета уже есть в инвентаре — показываем,
       // какие ещё детали понадобятся для этого направления.
       const rest = Object.entries(req).map(([dep, qty]) => [dep, qty - (dep === id ? 1 : 0)]).filter(([, qty]) => qty > 0);
+      // Для выбранной копии количество уже занято. Если выбранный предмет
+      // входит в вариант рецепта, проверяем остаток по инвентарю без него.
+      const available = req[id] ? remaining : inv;
       const ownedAlready = (inv[tid] || 0) > 0;
-      const buildable = rest.every(([dep, qty]) => depClass(dep, qty) !== 'missing');
-      const statusCls = ownedAlready ? 'owned' : buildable ? 'craftable' : 'parts';
-      const status = ownedAlready ? 'Уже есть' : buildable ? 'Можно собрать' : 'Нужны детали';
-      const needs = rest.map(([dep, qty]) => `<span class="bp-outcome-need ${depClass(dep, qty)}">${esc(itemName(dep))}${qty > 1 ? ` <b>×${qty}</b>` : ''}</span>`).join('');
-      return `<button type="button" class="bp-outcome-card ${statusCls}${relic ? ' relic' : ''}" data-bp-goal="${esc(tid)}" data-tip-id="${esc(tid)}" title="Нажми, чтобы выбрать целью"><span class="bp-outcome-icon"><img src="${esc(iconUrl(tid))}" alt="" loading="lazy">${relic ? '<i class="bp-outcome-relic" aria-hidden="true">✦</i>' : ''}</span><span class="bp-outcome-info"><b class="bp-outcome-name">${esc(itemName(tid))}</b><small class="bp-outcome-status">${status}</small>${needs ? `<span class="bp-outcome-needs">${needs}</span>` : ''}</span></button>`;
+      const plan = ownedAlready ? null : obtainPlan(tid, inv);
+      const gold = effectiveGold();
+      const feeNeed = ownedAlready ? 0 : (plan ? plan.cost : Number(recipe?.fee || 0));
+      let statusCls, status;
+      if (bootAlternatives && !ownedAlready) {
+        const info = heroItemWinrate(hero, tid), recommended = tid === recommendedId;
+        statusCls = `boot-choice ${recommended ? 'recommended' : 'alternative'}`;
+        status = recommended
+          ? (info ? `Рекомендуем · ${info.rate}% побед` : 'Рекомендуем')
+          : (info ? `Альтернатива · ${info.rate}% побед` : 'Альтернатива · нет данных');
+      } else if (ownedAlready) {
+        statusCls = 'owned'; status = 'Уже есть';
+      } else if (!plan) {
+        statusCls = 'parts'; status = 'Нужны детали';
+      } else if (plan.cost > 0 && (gold === null || gold < plan.cost)) {
+        statusCls = 'needs-gold';
+        status = `Комплект есть · не хватает ${fmt(gold === null ? plan.cost : plan.cost - gold)} з.`;
+      } else {
+        statusCls = 'craftable'; status = 'Можно собрать';
+      }
+      const bootAttrs = bootAlternatives ? ` data-boot-choice="1"${tid === recommendedId ? ' data-boot-recommended="1"' : ''}` : '';
+      const needParts = rest.map(([dep, qty]) => `<span class="bp-outcome-need ${depClass(dep, qty, available)}">${esc(itemName(dep))}${qty > 1 ? ` <b>×${qty}</b>` : ''}</span>`);
+      if (feeNeed > 0) needParts.push(`<span class="bp-outcome-need fee ${gold !== null && gold >= feeNeed ? 'have' : 'missing'}" title="Свиток рецепта">${fmt(feeNeed)} з.</span>`);
+      const needs = needParts.join('');
+      return `<button type="button" class="bp-outcome-card ${statusCls}${relic ? ' relic' : ''}" data-bp-goal="${esc(tid)}"${bootAttrs} data-tip-id="${esc(tid)}" title="Нажми, чтобы выбрать целью"><span class="bp-outcome-icon"><img src="${esc(iconUrl(tid))}" alt="" loading="lazy">${relic ? '<i class="bp-outcome-relic" aria-hidden="true">✦</i>' : ''}</span><span class="bp-outcome-info"><b class="bp-outcome-name">${esc(itemName(tid))}</b><small class="bp-outcome-status">${status}</small>${needs ? `<span class="bp-outcome-needs">${needs}</span>` : ''}</span></button>`;
     }).join('');
     const furtherHtml = further.map(tid => `<button type="button" class="bp-further-chip${isRelic(tid) ? ' relic' : ''}" data-bp-goal="${esc(tid)}" data-tip-id="${esc(tid)}" title="Нажми, чтобы выбрать целью"><img src="${esc(iconUrl(tid))}" alt="" loading="lazy">${isRelic(tid) ? '<i aria-hidden="true">✦</i>' : ''}<span>${esc(itemName(tid))}</span></button>`).join('');
     const own = I[id]?.recipe;
     let ownHtml = '';
     if (own?.options?.length) {
       const ownReq = optionRequirements(bestRecipeOption(own, inv));
-      const chips = Object.entries(ownReq).map(([dep, qty]) => `<span class="bp-recipe-chip ${depClass(dep, qty)}" data-tip-id="${esc(dep)}"><img src="${esc(iconUrl(dep))}" alt="" loading="lazy"><span>${esc(itemName(dep))}</span>${qty > 1 ? `<b>×${qty}</b>` : ''}</span>`).join('');
-      ownHtml = `<section class="bp-own-recipe"><div class="bp-outcome-heading own"><span>Собирается из</span><b>${Object.keys(ownReq).length}</b></div><div class="bp-own-recipe-list">${chips}</div></section>`;
+      const ownParts = Object.entries(ownReq).map(([dep, qty]) => `<span class="bp-recipe-chip ${depClass(dep, qty, inv)}" data-tip-id="${esc(dep)}"><img src="${esc(iconUrl(dep))}" alt="" loading="lazy"><span>${esc(itemName(dep))}</span>${qty > 1 ? `<b>×${qty}</b>` : ''}</span>`);
+      const ownFee = Number(own.fee || 0);
+      if (ownFee > 0) ownParts.push(`<span class="bp-recipe-chip fee" title="Свиток рецепта"><img src="assets/items/recipe.png" alt="" loading="lazy"><span>${fmt(ownFee)} з.</span></span>`);
+      // Это состав уже выбранного предмета из инвентаря, а не рецепт
+      // улучшения из блока выше. «Его состав» убирает двусмысленность.
+      ownHtml = `<section class="bp-own-recipe" data-own-item="${esc(id)}"><div class="bp-outcome-heading own"><span>Его состав</span><b>${Object.keys(ownReq).length}</b></div><div class="bp-own-recipe-list">${ownParts.join('')}</div></section>`;
     }
     let inner = '';
-    if (direct.length) inner += `<section class="bp-outcome-section"><div class="bp-outcome-heading"><span>Что можно собрать</span><b>${direct.length}</b></div><div class="bp-outcome-grid">${directHtml}</div></section>`;
+    if (bootAlternatives) {
+      inner += `<section class="bp-outcome-section boots"><div class="bp-outcome-heading boots"><span>Альтернативы обуви</span><b>${direct.length}</b></div><div class="bp-boots-note">Взаимоисключающий выбор: только одна пара.</div><div class="bp-outcome-grid">${directHtml}</div></section>`;
+    } else if (direct.length) {
+      inner += `<section class="bp-outcome-section"><div class="bp-outcome-heading"><span>Что можно собрать</span><b>${direct.length}</b></div><div class="bp-outcome-grid">${directHtml}</div></section>`;
+    }
     if (further.length) inner += `<section class="bp-outcome-section"><div class="bp-outcome-heading further"><span>Дальше по рецептам</span><b>${further.length}</b></div><div class="bp-further-list">${furtherHtml}</div></section>`;
-    if (!direct.length && !further.length) inner += `<div class="bp-outcomes-empty${ownHtml ? ' with-recipe' : ''}"><b>Из этого предмета пока нечего собрать</b><p>Это готовая вещь — в рецептах выше она не используется.</p></div>`;
+    if (!direct.length && !further.length) {
+      const heroNote = bootFocus && hero && heroTargets ? `<p>${esc(`Для ${hero} улучшений этой пары в пуле нет.`)}</p>` : '';
+      inner += `<div class="bp-outcomes-empty${ownHtml ? ' with-recipe' : ''}"><b>Улучшений пока нет</b>${heroNote}</div>`;
+    }
     if (ownHtml) inner += ownHtml;
     return `<div class="bp-inv-overview" aria-label="Что можно собрать">${inner}</div>`;
   }
@@ -888,7 +1045,7 @@
     const inv = invTotals(), hero = state.recipe.hero || '';
     const owned = Object.keys(inv).filter(id => inv[id] > 0 && I[id] && iconUrl(id)).sort((a, b) => (I[b].cost || 0) - (I[a].cost || 0));
     const totalInv = owned.reduce((n, id) => n + inv[id], 0);
-    const targets = state.targetIds.filter(id => I[id]);
+    const targets = state.targetIds.filter(id => isOfferableItem(id, hero));
     const wanted = state.shopDemo.focusId, wantedSource = state.shopDemo.focusSource;
     let focus = wanted && I[wanted] && (targets.includes(wanted) || owned.includes(wanted) || wantedSource === 'recipe') ? wanted : targets[0] || owned[0] || null;
     let focusSource = focus ? (targets.includes(focus) ? 'target' : owned.includes(focus) ? 'inventory' : 'recipe') : null;
@@ -910,7 +1067,9 @@
     let treeHtml = '';
     if (focus) {
       const head = `<div class="bp-tree-head"><small>Дерево сборки</small><b>${esc(itemName(focus))}</b><span class="bp-root-state ${isTarget ? 'target' : focusOwned ? 'owned' : 'recipe'}">${isTarget ? `цель ${targets.indexOf(focus) + 1}` : focusOwned ? 'из инвентаря' : 'из состава'}</span></div>`;
-      if (focusOwned && !isTarget) treeHtml = `${head}${buildInventoryOverviewHtml(focus, inv)}`;
+      const focusConflict = focus && isTarget ? ownedBootConflict(focus, inv) : null;
+      if (focusConflict) treeHtml = `${head}<div class="bp-tree-empty"><b>${esc(`В инвентаре уже есть ${itemName(focusConflict)}: другая пара обуви не собирается.`)}</b></div>`;
+      else if (focusOwned && !isTarget) treeHtml = `${head}${buildInventoryOverviewHtml(focus, inv, hero)}`;
       else treeHtml = `${head}<div class="bp-tree-scroll">${buildPaneNode(focus, 1, inv, 0, true)}</div>`;
     } else treeHtml = '<div class="bp-tree-empty"><img src="assets/iskra/hint.png" alt=""><b>Здесь появится дерево</b><p>Выбери цель в магазине справа или предмет из своего инвентаря — покажу путь до готовой вещи.</p></div>';
     const portrait = heroPortraitUrl(hero), tile = $('#bpHeroTile'), body = $('#bpBody');
@@ -995,10 +1154,20 @@
   function scheduleAppFit() { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fitAppToViewport); }
   function chooseBuildGoal(id) {
     if (!I[id]) return;
-    if (!state.targetIds.includes(id)) {
-      if (state.targetIds.length >= 6) { toast('Можно выбрать не больше 6 целевых предметов'); return; }
-      state.targetIds.push(id); saveTargets();
+    if (!isOfferableItem(id)) { toast('Этот предмет нельзя выбрать целью'); return; }
+    const hero = state.recipe.hero || '';
+    if (!isOfferableItem(id, hero)) { toast(`Недоступно герою ${hero}`); return; }
+    const bootConflict = ownedBootConflictHint(id);
+    if (bootConflict) { toast(bootConflict); return; }
+    const branch = BOOT_BRANCH[id];
+    let nextTargets = branch
+      ? state.targetIds.filter(x => !BOOT_BRANCH[x] || BOOT_BRANCH[x] === branch)
+      : [...state.targetIds];
+    if (!nextTargets.includes(id)) {
+      if (nextTargets.length >= 6) { toast('Можно выбрать не больше 6 целевых предметов'); return; }
+      nextTargets.push(id);
     }
+    state.targetIds = nextTargets; saveTargets();
     state.shopDemo.focusId = id; state.shopDemo.focusSource = 'target';
     renderBuild();
     if (state.shopDemo.open) syncShopDemoTargets();
@@ -1011,8 +1180,20 @@
       state.targetIds.splice(idx, 1);
       if (state.shopDemo.focusId === id) { state.shopDemo.focusId = state.targetIds[0] || null; state.shopDemo.focusSource = state.shopDemo.focusId ? 'target' : null; }
     }
-    else if (state.targetIds.length >= 6) { toast('Можно выбрать не больше 6 целевых предметов'); return; }
-    else { state.targetIds.push(id); state.shopDemo.focusId = id; state.shopDemo.focusSource = 'target'; }
+    else {
+      if (!isOfferableItem(id)) { toast('Этот предмет нельзя выбрать целью'); return; }
+      const hero = state.recipe.hero || '';
+      if (!isOfferableItem(id, hero)) { toast(`Недоступно герою ${hero}`); return; }
+      const bootConflict = ownedBootConflictHint(id);
+      if (bootConflict) { toast(bootConflict); return; }
+      const branch = BOOT_BRANCH[id];
+      const nextTargets = branch
+        ? state.targetIds.filter(x => !BOOT_BRANCH[x] || BOOT_BRANCH[x] === branch)
+        : [...state.targetIds];
+      if (nextTargets.length >= 6) { toast('Можно выбрать не больше 6 целевых предметов'); return; }
+      nextTargets.push(id); state.targetIds = nextTargets;
+      state.shopDemo.focusId = id; state.shopDemo.focusSource = 'target';
+    }
     saveTargets(); renderBuild();
     if (state.shopDemo.open) syncShopDemoTargets();
     renderBuildPane();
@@ -1077,7 +1258,8 @@
     const owned = invTotals()[id] || 0;
     const hp = hero ? HERO_ITEM_POOLS[hero] : null;
     const available = Boolean(hp && [...hp.items, ...hp.antiques].includes(id));
-    const note = [hero && !available ? `Недоступно герою ${hero}` : '', owned ? `В твоём инвентаре: ${owned} шт.` : 'В инвентаре пока нет', rate != null ? `винрейт ${rate}% по всем сложностям` : ''].filter(Boolean).join(' · ');
+    const legacyNote = !isOfferableItem(id) ? 'Этот предмет не предлагается к сборке' : '';
+    const note = [legacyNote, ownedBootConflictHint(id), hero && !available ? `Недоступно герою ${hero}` : '', owned ? `В твоём инвентаре: ${owned} шт.` : 'В инвентаре пока нет', rate != null ? `винрейт ${rate}% по всем сложностям` : ''].filter(Boolean).join(' · ');
     const it = I[id], recipe = it.recipe, type = BY_ID[id] ? 'РЕЛИКВИЯ' : recipe ? 'СОСТАВНОЙ ПРЕДМЕТ' : 'ПРЕДМЕТ';
     let recipeHtml = '';
     if (recipe?.options?.length) {
@@ -1104,6 +1286,7 @@
     // неактивен и не меняет страницы. Выбор пользователя при этом сохраняется.
     const poolIds = pool ? [...pool.items, ...pool.antiques] : [];
     const availableIds = new Set(showAll ? ALL_ITEM_IDS : poolIds);
+    const offerableForCard = id => availableIds.has(id) && isOfferableItem(id, hero);
     const allIds = showAll ? ALL_ITEM_IDS : pool ? SHOP_ALL_IDS : [];
     const hideGrey = Boolean(state.shopDemo.hideUnavailable && pool && !showAll);
     const hideDisabled = showAll || !pool;
@@ -1133,18 +1316,23 @@
     if (!showAll && !pool) grid.innerHTML = `<div class="sd-empty"><img class="sd-empty-iskra" src="assets/iskra/welcome.png" alt=""><b>Выбери героя</b><p>Магазин показывает официальный пул героя. Или включи «Показать все предметы».</p></div>`;
     else if (!ids.length) grid.innerHTML = `<div class="sd-empty"><img class="sd-empty-iskra" src="assets/iskra/error.png" alt=""><b>Ничего не найдено</b><p>В этом разделе пула нет подходящего предмета.</p></div>`;
     const makeCard = (id, n) => {
-      const it = I[id], owned = inv[id] || 0, relic = Boolean(BY_ID[id]), available = availableIds.has(id);
-      const targetIdx = available ? state.targetIds.indexOf(id) : -1, rate = available ? advisorRate(hero, id) : null;
-      return `<button type="button" class="sd-card${owned ? ' owned' : ''}${targetIdx >= 0 ? ' targeted' : ''}${state.shopDemo.pickId === id ? ' selected' : ''}${relic ? ' relic' : ''}${available ? '' : ' unavailable'}" style="--i:${n}" data-shop-item="${esc(id)}" data-shop-available="${available ? '1' : '0'}"${available ? ' draggable="true"' : ''} data-tip-id="${esc(id)}" data-tip-shop="1" data-tip-note="${available ? '' : 'Недоступно этому герою'}" aria-disabled="${available ? 'false' : 'true'}" aria-label="${esc(itemName(id))}${available ? '' : ' · недоступно герою'}">
+      const it = I[id], owned = inv[id] || 0, relic = Boolean(BY_ID[id]);
+      const offerable = isOfferableItem(id, hero), available = offerableForCard(id);
+      const legacyBlocked = !isOfferableItem(id);
+      const bootBlocked = Boolean(ownedBootConflict(id, inv));
+      const targetIdx = available && !bootBlocked ? state.targetIds.indexOf(id) : -1, rate = available ? advisorRate(hero, id) : null;
+      const cardNote = !available ? (legacyBlocked ? 'Этот предмет не предлагается к сборке' : 'Недоступно этому герою') : bootBlocked ? ownedBootConflictHint(id, inv) : '';
+      const ariaNote = available ? '' : legacyBlocked ? ' · недоступно к сборке' : ' · недоступно герою';
+      return `<button type="button" class="sd-card${owned ? ' owned' : ''}${targetIdx >= 0 ? ' targeted' : ''}${state.shopDemo.pickId === id ? ' selected' : ''}${relic ? ' relic' : ''}${available ? '' : ' unavailable'}${bootBlocked ? ' boot-blocked' : ''}" style="--i:${n}" data-shop-item="${esc(id)}" data-shop-available="${available ? '1' : '0'}" data-legacy-blocked="${legacyBlocked ? '1' : '0'}" data-boot-blocked="${bootBlocked ? '1' : '0'}"${available && !bootBlocked ? ' draggable="true"' : ''} data-tip-id="${esc(id)}" data-tip-shop="1" data-tip-note="${esc(cardNote)}" aria-disabled="${available ? 'false' : 'true'}" aria-label="${esc(itemName(id))}${ariaNote}">
         <span class="sd-card-art"><img src="${esc(iconUrl(id))}" alt="" loading="lazy" draggable="false">${targetIdx >= 0 ? `<span class="sd-target-num">${targetIdx + 1}</span>` : ''}${owned ? `<span class="sd-owned-badge" title="Есть в инвентаре">✓${owned > 1 ? ` ×${owned}` : ''}</span>` : ''}${rate != null ? `<span class="sd-rate${rate >= 55 ? ' high' : rate < 45 ? ' low' : ''}">${rate}%</span>` : ''}</span>
       </button>`;
     };
-    const ordinaryIds = ids.filter(id => !BY_ID[id]).sort((a, b) => Number(availableIds.has(b)) - Number(availableIds.has(a)) || (I[b].cost || 0) - (I[a].cost || 0));
-    const relicIds = ids.filter(id => BY_ID[id]).sort((a, b) => Number(availableIds.has(b)) - Number(availableIds.has(a)) || (I[b].cost || 0) - (I[a].cost || 0));
+    const ordinaryIds = ids.filter(id => !BY_ID[id]).sort((a, b) => Number(offerableForCard(b)) - Number(offerableForCard(a)) || (I[b].cost || 0) - (I[a].cost || 0));
+    const relicIds = ids.filter(id => BY_ID[id]).sort((a, b) => Number(offerableForCard(b)) - Number(offerableForCard(a)) || (I[b].cost || 0) - (I[a].cost || 0));
     let cardNumber = 0;
     const groupHtml = (label, kind, list) => !list.length ? '' : `<div class="sd-group-title ${kind}"><span>${label}</span><i></i><b>${list.length}</b></div>` + list.map(id => makeCard(id, cardNumber++)).join('');
     const headings = (ordinaryIds.length ? 1 : 0) + (relicIds.length ? 1 : 0);
-    if (pool && ids.length) grid.innerHTML = groupHtml('Предметы', 'items', ordinaryIds) + groupHtml('Реликвии', 'relics', relicIds);
+    if (ids.length) grid.innerHTML = groupHtml('Предметы', 'items', ordinaryIds) + groupHtml('Реликвии', 'relics', relicIds);
     // Подгоняем размеры витрины под реальную высоту окна: все карточки помещаются
     // без прокрутки. Как в игровом магазине, при изменении окна сетка пересчитывается.
     if (ids.length) {
@@ -1350,6 +1538,22 @@
     if (n < 20) return null;
     return Math.round(100 * w / n);
   }
+  function heroItemWinrate(hero, id) {
+    const hs = state.matchStats?.heroes?.[hero]; const n = hs?.final_items?.[id] || 0, w = hs?.item_wins?.[id] || 0;
+    if (!hero || n < 20) return null;
+    return { n, w, rate: Math.round(100 * w / n), exact: w / n };
+  }
+  // Рекомендуем только то, для чего есть достаточно матчей именно у героя.
+  // При отсутствии статистики не выдумываем победителя: все варианты остаются
+  // нейтральными альтернативами.
+  function recommendedBootChoice(ids, hero) {
+    let best = null;
+    for (const id of ids) {
+      const info = heroItemWinrate(hero, id);
+      if (info && (!best || info.exact > best.exact)) best = { id, ...info };
+    }
+    return best ? best.id : null;
+  }
   function renderSouvenirAdvisor() {
     const box = $('#souvenirAdvisor'); if (!box) return;
     const s = SOUV_BY_ID[state.advisorId];
@@ -1537,9 +1741,9 @@
     const h = hero && names.includes(hero) ? hero : '';
     state.detectedHero = h || null;
     state.recipe.hero = h; state.souvenir.hero = h; state.charm.hero = h;
-    // Цели принадлежат выбранному герою: при смене героя убираем недоступные ему.
-    const nextPool = h && HERO_ITEM_POOLS[h] ? new Set([...(HERO_ITEM_POOLS[h].items || []), ...(HERO_ITEM_POOLS[h].antiques || [])]) : new Set();
-    const allowedTargets = state.targetIds.filter(id => nextPool.has(id));
+    // Цели принадлежат выбранному герою: при смене героя убираем недоступные
+    // ему по официальному пулу и его рецептам, а также legacy/битые записи.
+    const allowedTargets = state.targetIds.filter(id => isOfferableItem(id, h));
     if (allowedTargets.length !== state.targetIds.length) {
       state.targetIds = allowedTargets; saveTargets();
       if (!state.targetIds.includes(state.shopDemo.focusId)) { state.shopDemo.focusId = state.targetIds[0] || null; state.shopDemo.focusSource = state.shopDemo.focusId ? 'target' : null; }
@@ -2176,11 +2380,11 @@
       const card = e.target.closest('[data-shop-item]'); if (!card) return;
       e.preventDefault();
       const id = card.dataset.shopItem;
-      if (card.dataset.shopAvailable === '1') toggleTarget(id);
+      if (card.dataset.shopAvailable === '1' && card.dataset.bootBlocked !== '1') toggleTarget(id);
     });
     $('#shopDemoGrid').addEventListener('dragstart', e => {
       const card = e.target.closest('[data-shop-item]');
-      if (!card || card.dataset.shopAvailable !== '1') { e.preventDefault(); return; }
+      if (!card || card.dataset.shopAvailable !== '1' || card.dataset.bootBlocked === '1') { e.preventDefault(); return; }
       draggingGoalId = card.dataset.shopItem;
       if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', draggingGoalId); }
       // Сразу и без requestAnimationFrame: если браузер отменит drag до следующего

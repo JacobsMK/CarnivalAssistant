@@ -61,6 +61,20 @@ body.shop-main .build-pane { position: relative; z-index: 1; display: flex; flex
 .bp-node-text { min-width: 0; }
 .bp-node-text b { display: block; color: #e9eeee; font: 650 10px/1.2 var(--font); white-space: nowrap; }
 .bp-node-text small { display: block; margin-top: 2px; color: #839ba8; font-size: 8.3px; line-height: 1.1; }
+.bp-node-fee {
+  flex: none;
+  margin-left: 4px;
+  padding: 2px 5px;
+  border: 1px solid #9a8158;
+  border-radius: 2px;
+  color: #ffe0a1;
+  background: rgba(48, 37, 21, .82);
+  font-family: var(--display);
+  font-size: 8.4px;
+  line-height: 1.1;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .bp-branch.have > .bp-node { border-color: #4f9d80; background: linear-gradient(160deg, #223d35, #172820); }
 .bp-branch.have > .bp-node .bp-node-text small { color: #8bd8b5; }
 .bp-branch.have > .bp-node .bp-node-icon img { border-color: #65bd9a; }

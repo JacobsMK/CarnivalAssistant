@@ -22,7 +22,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-APP_VERSION = '3.2.10'
+APP_VERSION = '3.2.12'
 UPDATE_MANIFEST_URL = 'https://github.com/JacobsMK/CarnivalAssistant/releases/latest/download/update.json'
 UPDATE_HOST_PREFIX = 'https://github.com/JacobsMK/CarnivalAssistant/releases/'
 LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home() / 'AppData/Local'))) / 'CarnivalAssistant'

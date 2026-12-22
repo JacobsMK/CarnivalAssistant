@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /app.html
+Sitemap: https://momdota2.ru/sitemap.xml
